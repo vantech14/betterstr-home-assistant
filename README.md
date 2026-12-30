@@ -7,6 +7,9 @@
 ![Home Assistant Core 2026.12.0 or later](https://img.shields.io/badge/Home_Assistant_Core-2026.12.0%2B-0078A8)
 [![Apache License 2.0](https://img.shields.io/badge/licence-Apache--2.0-555)](LICENSE)
 
+[![HACS and Hassfest on development](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/validate.yaml/badge.svg?branch=development)](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/validate.yaml?query=branch%3Adevelopment)
+[![BetterSTR regression tests on development](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/tests.yaml/badge.svg?branch=development)](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/tests.yaml?query=branch%3Adevelopment)
+
 <img src="custom_components/betterstr/brand/icon.png" alt="BetterSTR integration icon" width="136">
 
 **See who’s arriving, manage manual reservations and check the TVs at each property from Home Assistant.**
@@ -14,7 +17,7 @@
 This community integration uses the **[official BetterSTR User API](https://api.betterstr.com/user-api/docs/)**. **The integration itself is unofficial.** [@vantech14](https://github.com/vantech14) develops and maintains it independently, with no affiliation, endorsement or support from BetterSTR.
 
 > [!NOTE]
-> **Development preview** · This branch is for review and testing. Sign in to GitHub with repository access to download the ZIP. Use the manual installation below. This build has no published release or verified Marketplace or HACS installation.
+> **Development preview** · Use the [manual installation guide](#manual-installation-from-github) to test this build. The badges above track automated checks on `development`. This build has no published release or verified Marketplace or HACS installation.
 
 [Installation](#installation) · [Setup](#setup) · [Dashboard](#dashboard) · [Bookings](#bookings) · [TVs](#tv-status-and-communication) · [Actions](#actions) · [Automations](#automation-examples) · [Troubleshooting](#troubleshooting)
 
