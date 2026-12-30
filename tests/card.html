@@ -39,6 +39,10 @@
   check(card.tvLabel.textContent.includes('Off') && card.tvStats.textContent.includes('2 min ago')
     && card.tvStats.textContent.includes('3 days ago'),'off with recent communication');
   check(card.tvStats.textContent.includes('5 min') && card.tvStats.textContent.includes('Just now'),'HA poll age');
+  tv.attributes.betterstr_last_seen = new Date(Date.now() - 828000).toISOString();
+  tv.attributes.betterstr_api_last_seen = new Date(Date.now() - 4074000).toISOString();
+  card.hass=hass;
+  check(card.tvStats.textContent.includes('14 min ago'), 'round recent TV report age to nearest minute');
   tv.attributes.betterstr_power='standby';card.hass=hass;
   check(card.tvLabel.textContent.includes('Standby'),'standby separate from off');
   tv.state='unavailable';card.hass=hass;

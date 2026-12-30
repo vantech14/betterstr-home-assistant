@@ -1,7 +1,7 @@
 """TV power and check-in observations. Only retain displayable API fields."""
 from asyncio import Lock, timeout
 from collections import deque
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from time import monotonic
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -31,12 +31,22 @@ def timestamp(raw):
         return None
 
 
-def power_fields(power):
+def power_fields(power, polled):
+    """Pair each report age with the time that specific response arrived."""
     state = power.get("state")
-    age = power.get("seconds_ago")
+    raw = str(power.get("seconds_ago"))
+    age = int(raw) if len(raw) <= 12 and raw.isascii() and raw.isdigit() else None
+    check_in = None
+    if age is not None:
+        try:
+            check_in = (datetime.fromisoformat(polled) - timedelta(seconds=age)).isoformat()
+        except (ValueError, TypeError, OverflowError):
+            age = None
     return {
         "power": state if state in ("on", "standby", "off") else None,
-        "seconds_ago": int(age) if str(age).isascii() and str(age).isdigit() and len(str(age)) <= 12 else None,
+        "seconds_ago": age,
+        "check_in": check_in,
+        "last_polled": polled,
     }
 
 
@@ -46,11 +56,10 @@ def snapshot(tv, uuid, polled):
         "property_uuid": uuid,
         "name": tv.get("name") or tv.get("title"),
         "last_seen": timestamp(tv.get("last_seen")),
-        "last_polled": polled,
         "model": tv.get("model"),
         "app_version": tv.get("installed_version"),
         "tier": tv.get("tier"),
-        **power_fields(power if isinstance(power, dict) else {}),
+        **power_fields(power if isinstance(power, dict) else {}, polled),
     }
 
 
@@ -68,9 +77,13 @@ def add_detail(record, detail, now):
             last_power_event_at=timestamp(event.get("at")),
             last_power_event_cause=event.get("cause"),
         )
-    fields = power_fields(detail)
+    fields = power_fields(detail, now)
     if fields["power"] is not None:
-        record.update(fields, last_polled=now)
+        record["power"] = fields["power"]
+    # A partial detail response must not re-anchor the list age to a later poll.
+    if fields["check_in"] is not None:
+        for key in ("seconds_ago", "last_polled", "check_in"):
+            record[key] = fields[key]
     record["last_seen"] = timestamp(detail.get("last_seen")) or record["last_seen"]
 
 

@@ -56,13 +56,16 @@ The following attributes belong to the existing media player. No separate sensor
 | Attribute | Meaning |
 | --- | --- |
 | `betterstr_power` | BetterSTR's on, standby or off. HA's standard media player maps both standby and off to off. Unknown readings stay unknown. |
-| `betterstr_last_seen` | Most recent TV communication reported by BetterSTR, in UTC. Use this to measure time since check-in. |
+| `betterstr_last_seen` | Estimated TV check-in in UTC. Subtract the report age from the timestamp of the same HA poll. Fall back to the API last-seen value if the age is missing or invalid. |
+| `betterstr_api_last_seen` | BetterSTR’s separate `last_seen` timestamp converted to UTC for diagnostics. It can lag behind the TV’s power report. |
 | `betterstr_seconds_ago` | BetterSTR's power.seconds_ago snapshot at retrieval, in seconds. This value does not tick between reads. |
-| `betterstr_last_polled` | UTC time of HA's latest successful TV observation. A failed TV list request leaves the previous timestamp intact. |
+| `betterstr_last_polled` | UTC time of the HA response used for the TV report. A failed TV list request leaves the previous timestamp intact. |
 | `betterstr_poll_interval` | Regular account polling interval in seconds (300). Actual spacing can vary. |
 | `betterstr_last_power_event`, `betterstr_last_power_event_at`, `betterstr_last_power_event_cause` | Latest reported power event, its UTC timestamp and API cause when available. |
 | `betterstr_event_checked_at` | UTC time when HA last successfully retrieved the event details. Cached details can be older than the main TV reading. |
 | `betterstr_model`, `betterstr_app_version`, `betterstr_tier` | Device model, installed app version and BetterSTR plan. HA device information also receives model and software version on entity setup. |
+
+For example, a 16:56:49 refresh with a report age of 828 seconds puts the check-in at 16:43:01. The card rounds this to 14 minutes. The estimate can differ slightly from BetterSTR because of network latency and polling intervals.
 
 An off TV can check in normally. An old check-in alone never changes the reported power. If the property TV list is unavailable, the media player becomes unavailable. Missing or invalid timestamps are unknown. Explicit offsets are respected. Unzoned TV times are interpreted as Pacific/Auckland server time, including daylight saving. This assumes event timestamps without an offset follow the same convention as last_seen.
 

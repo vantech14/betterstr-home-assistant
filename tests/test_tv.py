@@ -79,13 +79,40 @@ class TVTests(IsolatedAsyncioTestCase):
             await self.tv.async_update()
         self.assertEqual(self.client.request.await_count,2)
 
+    def test_report_age_overrides_stale_last_seen(self):
+        polled = "2026-12-30T16:56:49+00:00"
+        seen = "2026-12-30T15:48:55Z"
+        self.row.update(last_seen=seen, power={"state": "off", "seconds_ago": "828"})
+        record = status.snapshot(self.row, "p", polled)
+        self.co.data["devices"]["999001"] = record
+        attrs = self.tv.extra_state_attributes
+        self.assertEqual(attrs["betterstr_last_seen"], "2026-12-30T16:43:01+00:00")
+        self.assertEqual(attrs["betterstr_api_last_seen"], "2026-12-30T15:48:55+00:00")
+        self.assertEqual(attrs["betterstr_seconds_ago"], 828)
+        self.assertEqual(self.tv.state, "off")
+        status.add_detail(record, {"state": "off", "last_seen": seen}, "2026-12-30T16:56:52Z")
+        self.assertEqual(self.tv.extra_state_attributes["betterstr_last_polled"], polled)
+        self.assertEqual(self.tv.extra_state_attributes["betterstr_last_seen"], attrs["betterstr_last_seen"])
+        status.add_detail(record, dict(self.detail, seconds_ago=0), "2026-12-30T16:57:00Z")
+        self.assertEqual(self.tv.extra_state_attributes["betterstr_last_seen"], "2026-12-30T16:57:00+00:00")
+        self.assertEqual(self.tv.extra_state_attributes["betterstr_last_power_event"], "off")
+
+    def test_invalid_report_age_falls_back_to_api_time(self):
+        for age in (None, -1, True, "bad", "999999999999"):
+            self.row["power"]["seconds_ago"] = age
+            record = status.snapshot(self.row, "p", "2026-12-30T10:35:00+00:00")
+            self.co.data["devices"]["999001"] = record
+            self.assertIsNone(self.tv.extra_state_attributes["betterstr_seconds_ago"])
+            self.assertEqual(self.tv.extra_state_attributes["betterstr_last_seen"], "2026-12-30T10:33:00+00:00")
+
     def test_power_and_communication_are_independent(self):
         for power, expected in (("standby","off"),("off","off"),("on","on"),("other",None)):
-            data = status.snapshot({"power":{"state":power,"seconds_ago":0}},"p","now")
+            data = status.snapshot({"power":{"state":power,"seconds_ago":0}},"p","2026-12-30T10:35:00+00:00")
             self.co.data["devices"]["999001"] = data
             self.assertEqual(self.tv.state, expected)
             self.assertEqual(self.tv.extra_state_attributes["betterstr_seconds_ago"],0)
-            self.assertIsNone(self.tv.extra_state_attributes["betterstr_last_seen"])
+            self.assertEqual(self.tv.extra_state_attributes["betterstr_last_seen"], "2026-12-30T10:35:00+00:00")
+            self.assertIsNone(self.tv.extra_state_attributes["betterstr_api_last_seen"])
             self.assertTrue(self.tv.available)
 
     def test_timezones(self):

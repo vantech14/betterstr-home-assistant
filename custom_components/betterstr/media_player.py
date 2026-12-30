@@ -86,13 +86,15 @@ class BetterSTRTV(CoordinatorEntity, MediaPlayerEntity):
     def extra_state_attributes(self):
         tv = self.coordinator.data["devices"].get(self.tv_id, {})
         fields = (
-            "power", "seconds_ago", "last_seen", "last_polled", "app_version", "model",
+            "power", "seconds_ago", "last_polled", "app_version", "model",
             "tier", "last_power_event", "last_power_event_at", "last_power_event_cause",
             "event_checked_at",
         )
         return {
             "betterstr_tv_id": self.tv_id,
             "betterstr_poll_interval": POLL_SECONDS,
+            "betterstr_last_seen": tv.get("check_in") or tv.get("last_seen"),
+            "betterstr_api_last_seen": tv.get("last_seen"),
             **{f"betterstr_{key}": tv.get(key) for key in fields},
         }
 

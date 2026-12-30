@@ -399,16 +399,20 @@ class BetterSTRControls extends HTMLElement {
       if (stamp && Number.isFinite(Date.parse(stamp))) dd.title = new Date(stamp).toLocaleString();
       this.tvStats.append(dt, dd);
     };
-    const relative = (timestamp) => {
+    const relative = (timestamp, roundMinutes = false) => {
       const seconds = Math.floor((Date.now() - Date.parse(timestamp)) / 1000);
       if (!Number.isFinite(seconds)) return "Unknown";
       if (seconds < -60) return new Date(timestamp).toLocaleString();
       if (seconds < 60) return "Just now";
+      if (roundMinutes && seconds < 3600) {
+        const minutes = Math.round(seconds / 60);
+        return minutes === 60 ? "1 hr ago" : minutes + " min ago";
+      }
       const [unit, scale] = seconds < 3600 ? ["min", 60] : seconds < 86400 ? ["hr", 3600] : ["day", 86400];
       const count = Math.floor(seconds / scale);
       return count + " " + unit + (unit === "day" && count > 1 ? "s" : "") + " ago";
     };
-    row("Last TV check-in", relative(a.betterstr_last_seen), a.betterstr_last_seen);
+    row("Last TV check-in", relative(a.betterstr_last_seen, true), a.betterstr_last_seen);
     row("Last HA refresh", relative(a.betterstr_last_polled), a.betterstr_last_polled);
     const interval = a.betterstr_poll_interval;
     row("Refresh interval", interval ? (interval % 60 ? interval + " sec" : interval / 60 + " min") : "Unknown");

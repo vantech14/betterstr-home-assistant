@@ -104,7 +104,7 @@ Open **Developer tools → States** and find the property calendar. Check `bette
 
 1. Enable **Advanced mode** in your Home Assistant profile if the Resources menu is hidden.
 2. Open **Settings → Dashboards → ⋮ → Resources**. Choose **Add resource** for a new installation. For an upgrade, edit the existing BetterSTR Controls resource.
-3. Enter `/betterstr/dashboard-card.js?v=1.0.0` and select **JavaScript module**. The integration serves this file directly. No copy to `www` is needed.
+3. Enter `/betterstr/dashboard-card.js?v=1.0.1` and select **JavaScript module**. The integration serves this file directly. No copy to `www` is needed.
 4. Reload resources and hard-refresh your browser with **Ctrl+Shift+R** or **Cmd+Shift+R**. Reopen the companion app if needed.
 5. Edit a dashboard, choose **Add card → Manual**, paste one of the examples below and replace the sample entities with your own.
 
@@ -154,7 +154,7 @@ Use **Bookings → New booking** to enter a stay in the property’s time zone. 
 
 ## TV status and communication
 
-**Refresh status** checks the selected TV. Last TV check-in shows when the device contacted BetterSTR. Last HA refresh shows when Home Assistant last retrieved its status. A queued command does not confirm a power change.
+**Refresh status** checks the selected TV. Last TV check-in estimates the TV’s most recent report from the age returned by BetterSTR. It falls back to the API’s last-seen timestamp when the report age is unavailable. Last HA refresh shows when Home Assistant last retrieved its status. A queued command does not confirm a power change.
 
 [TV attributes and polling](docs/reference.md#tv-status-and-communication) · [Messaging and banners](docs/dashboard.md#multiple-properties-and-guest-messages)
 

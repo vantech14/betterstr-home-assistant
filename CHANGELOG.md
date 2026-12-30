@@ -1,4 +1,4 @@
-# BetterSTR 1.0.0
+# BetterSTR changelog
 
 Stable release for Home Assistant Core 2026.12.0 and newer. Maintained by [@vantech14](https://github.com/vantech14) under Apache-2.0.
 
@@ -6,17 +6,25 @@ Stable release for Home Assistant Core 2026.12.0 and newer. Maintained by [@vant
 
 Add BetterSTR as a custom repository in Marketplace or HACS, or follow the [manual installation guide](README.md#manual-installation-from-github). The ZIP contains the integration, dashboard card and licence. GitHub Actions checks the integration with HACS, Hassfest and the offline regression suite.
 
-## TV status
+## 1.0.1 — TV check-in accuracy
+
+- Calculate `betterstr_last_seen` from the report age and its matching HA poll time. Keep the API timestamp as `betterstr_api_last_seen` for diagnostics and fallback.
+- Round recent TV check-ins to the nearest minute on the bundled card. Power events, device identifiers and polling intervals stay unchanged.
+- Include the copyright notice alongside the licence in the release ZIP.
+
+## 1.0.0 — Initial release
+
+### TV status
 
 - Keep reported power independent of TV check-ins and HA refresh times. Show each on the card and the existing media player, including the regular 300-second refresh interval.
 - Expose the latest reported power event, its cause and time, device model, app version and plan when available. Rotate optional detail reads within a per-account budget.
 - Add a targeted refresh button and one delayed check after a queued power command. Keep entity IDs, device links and the existing five-minute account schedule.
 
-## Automation editor
+### Automation editor
 
 Choose a property by its BetterSTR bookings calendar for the seven booking and banner actions. Select a TV by name to send a message. The integration resolves its property and numeric ID from the registry and coordinator. Existing UUID and TV ID calls remain supported. Restart Home Assistant and refresh the browser to load the new action fields.
 
-## Booking controls
+### Booking controls
 
 - Create bookings with all 16 documented reservation inputs. Optional fields remain absent unless supplied. Stay times in the enhanced card now use the displayed property time zone.
 - Browse property stays, view protected bookings and edit active manual reservations by BetterSTR ID. Confirm the property and stay before cancellation.
@@ -26,7 +34,7 @@ Choose a property by its BetterSTR bookings calendar for the seven booking and b
 
 ## Upgrade notes
 
-Update the integration and the dashboard resource together. Replace any previous inline registration with one JavaScript module at `/betterstr/dashboard-card.js?v=1.0.0`. Reload the browser. See [installation and upgrade](README.md#upgrading-and-rollback).
+Update the integration and the dashboard resource together. Replace any previous inline registration with one JavaScript module at `/betterstr/dashboard-card.js?v=1.0.1`. Reload the browser. See [installation and upgrade](README.md#upgrading-and-rollback).
 
 ## Verification and limits
 
