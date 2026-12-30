@@ -1,0 +1,55 @@
+name: HACS and Hassfest
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      # The full HACS action only supports public repositories.
+      - name: Validate public repository with HACS
+        if: github.event.repository.private == false
+        uses: hacs/action@main
+        with:
+          category: integration
+          comment: 'false'
+
+      - uses: actions/checkout@v6
+        if: github.event.repository.private
+        with:
+          persist-credentials: false
+      - name: Validate private repository manifests with HACS schemas
+        if: github.event.repository.private
+        run: |
+          docker run --rm -i --network none --entrypoint python3 \
+            -v "$PWD/hacs.json:/repo/hacs.json:ro" \
+            -v "$PWD/custom_components/betterstr/manifest.json:/repo/manifest.json:ro" \
+            ghcr.io/hacs/action:main - <<'PY'
+          import json
+          from pathlib import Path
+          from custom_components.hacs.utils.validate import (
+              HACS_MANIFEST_JSON_SCHEMA,
+              INTEGRATION_MANIFEST_JSON_SCHEMA,
+          )
+
+          hacs = HACS_MANIFEST_JSON_SCHEMA(json.loads(Path("/repo/hacs.json").read_text()))
+          if hacs.get("zip_release") and not hacs.get("filename"):
+              raise ValueError("hacs.json requires a filename for ZIP releases")
+          INTEGRATION_MANIFEST_JSON_SCHEMA(json.loads(Path("/repo/manifest.json").read_text()))
+          PY

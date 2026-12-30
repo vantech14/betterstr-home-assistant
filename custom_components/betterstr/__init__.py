@@ -22,6 +22,7 @@ from .properties import migrate_properties, property_subentries, register_proper
 from .targets import resolve_target
 
 DOMAIN = "betterstr"
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR, Platform.MEDIA_PLAYER, Platform.CALENDAR]
 
 
