@@ -1,0 +1,32 @@
+# BetterSTR 1.0.0
+
+Development candidate for Home Assistant Core 2026.12.0 and newer. Maintained by [@vantech14](https://github.com/vantech14) under Apache-2.0.
+
+## TV status
+
+- Keep reported power independent of TV check-ins and HA refresh times. Show each on the card and the existing media player, including the regular 300-second refresh interval.
+- Expose the latest reported power event, its cause and time, device model, app version and plan when available. Rotate optional detail reads within a per-account budget.
+- Add a targeted refresh button and one delayed check after a queued power command. Keep entity IDs, device links and the existing five-minute account schedule.
+- If upgrading from the earlier local 1.0.0 candidate, replace the integration files, restart HA and update the dashboard resource query string below.
+
+## Automation editor
+
+Choose a property by its BetterSTR bookings calendar for the seven booking and banner actions. Select a TV by name to send a message. The integration resolves its property and numeric ID from the registry and coordinator. Existing UUID and TV ID calls remain supported. Restart Home Assistant and refresh the browser to load the new action fields.
+
+## Booking controls
+
+- Create bookings with all 16 documented reservation inputs. Optional fields remain absent unless supplied. Stay times in the enhanced card now use the displayed property time zone.
+- Browse property stays, view protected bookings and edit active manual reservations by BetterSTR ID. Confirm the property and stay before cancellation.
+- Choose **Notify guest** independently for each operation. BetterSTR handles matching rules. Delivery is unconfirmed.
+- Reuse the booking logic across the card, native calendar and automation actions. Check for reference conflicts on interactive creation, keep a draft reference for retries and report partial refresh failures.
+- Preserve the original seven action names, existing entity identifiers, account and property subentries, calendar, TV and banner controls. Add the response-only `betterstr.manage_bookings` query.
+
+## Upgrade notes
+
+Update the integration and the dashboard resource together. Replace any previous inline registration with one JavaScript module at `/betterstr/dashboard-card.js?v=1.0.0`. Reload the browser. See [installation and upgrade](README.md#upgrading-and-rollback).
+
+## Verification and limits
+
+Run `python -B -m unittest discover -s tests` with Python 3.14 and an IANA time-zone database. Open `tests/card.html` in a browser to exercise the shipped JavaScript offline. Both suites use synthetic records and mock HA or HTTP boundaries. They never require a BetterSTR credential. A real HA installation, authenticated API writes, delivery and registry upgrades still need separate acceptance testing.
+
+BetterSTR exposes a create-or-replace operation. Checks for existing references cannot guarantee atomic create-only behaviour against concurrent external writers or every server-side reference normalisation collision. Prefer generated references for manual entries. A booking received by BetterSTR just before a connection failure must be verified before another submission. No automatic replay of failed writes is performed.

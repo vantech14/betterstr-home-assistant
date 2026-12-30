@@ -1,0 +1,115 @@
+<!doctype html><meta charset="utf-8"><title>BetterSTR offline card tests</title>
+<pre id="report">Running</pre>
+<script src="../custom_components/betterstr/frontend/dashboard-card.js"></script>
+<script>
+(async () => {
+  const calls = [];
+  let checks = 0;
+  function check(condition, name) {
+    if (!condition) throw Error(name);
+    checks++;
+  }
+  const card = document.createElement('betterstr-controls');
+  document.body.append(card);
+  const props = ['a','b'].map(uuid => ({uuid, name: 'House '+uuid, calendar:'calendar.'+uuid,
+    tvs:[{name:'TV',entity:'media_player.tv'}]}));
+  card.setConfig({properties:props, messaging:true});
+  const row = {id:'manual_u1_test', editable:true, guest_name:'Test Person', platform_id:'test',
+    arrival_date:'2027-07-12 15:00:00', departure_date:'2027-07-15 10:00:00',
+    status:'accepted', total_amount:0, door_code:'0042'};
+  let fail = true, removed = false;
+  const hass = {connected:true, services:{betterstr:{manage_bookings:{}}}, states:{
+    'media_player.tv':{state:'on', attributes:{betterstr_tv_id:1}},
+    ...Object.fromEntries(props.map(p=>[p.calendar,{state:'off', attributes:{
+      betterstr_property_uuid:p.uuid,betterstr_timezone:'Europe/Zagreb'}}]))},
+    async callService(domain, service, data, target, toast, response) {
+      calls.push({domain,service,data,target});
+      if (service==='manage_bookings') return {response:data.reservation?{reservation:row}:{reservations:removed?[]:[row]}};
+      if (service==='create_booking' && fail) throw Error('private data');
+      if (service==='cancel_booking') removed=true;
+      return {response:{created:true,notified:data?.notify,banner_id:5}};
+    }};
+  card.hass=hass;
+  const tv=hass.states['media_player.tv'];
+  tv.state='off';
+  Object.assign(tv.attributes,{betterstr_power:'off',betterstr_last_seen:new Date(Date.now()-120000).toISOString(),
+    betterstr_last_polled:new Date().toISOString(),betterstr_poll_interval:300,betterstr_last_power_event:'off',
+    betterstr_last_power_event_at:new Date(Date.now()-3*86400000).toISOString(),betterstr_last_power_event_cause:'test'});
+  card.hass=hass;
+  check(card.tvLabel.textContent.includes('Off') && card.tvStats.textContent.includes('2 min ago')
+    && card.tvStats.textContent.includes('3 days ago'),'off with recent communication');
+  check(card.tvStats.textContent.includes('5 min') && card.tvStats.textContent.includes('Just now'),'HA poll age');
+  tv.attributes.betterstr_power='standby';card.hass=hass;
+  check(card.tvLabel.textContent.includes('Standby'),'standby separate from off');
+  tv.state='unavailable';card.hass=hass;
+  check(card.tvRefresh.disabled && card.tvStats.hidden,'unavailable');
+  tv.state='off';card.hass=hass;
+  await card.tvRefresh.onclick();
+  check(calls.at(-1).service==='update_entity' && calls.at(-1).target.entity_id==='media_player.tv','manual TV refresh');
+  const f=card.bookingForm.elements;
+  check(!f.notify.checked && card.bookingReady,'off initially');
+  f.first_name.value="Test"; f.notify.checked=true;
+  card.propertyPicker.value='1';card.updateTargets();
+  check(!f.first_name.value && !f.notify.checked,'property reset');
+  props[1].uuid='a';card.hass=hass;
+  check(!card.bookingReady,'mismatch blocked');
+  props[1].uuid='b';card.hass=hass;
+  f.first_name.value="Test";f.check_in.value='2027-07-12T15:00'; f.check_out.value='2027-07-15T10:00';
+  f.door_code.value='0042'; f.total_amount.value='0';f.notify.checked=true;
+  await card.submitBooking();
+  const first=calls.at(-1).data;
+  check(first.notify && first.total_amount===0 && first.door_code==='0042' && !('notes' in first),'sparse payload');
+  check(!card.outcome.textContent.includes('private data') && !f.notify.checked,'safe retry');
+  fail=false;await card.submitBooking();
+  check(calls.at(-1).data.reference===first.reference && /^ha-[a-f0-9]{32}$/.test(first.reference),'stable reference');
+  check(!calls.at(-1).data.notify && first.property_uuid==='b' && first.check_in==='2027-07-12T15:00','property time');
+  await card.loadBookings();
+  card.picker.value=row.id;await card.openBooking();
+  check(f.total_amount.value==='0' && f.door_code.value==='0042' && !f.notify.checked,'populate edit');
+  f.guests.value='2'; f.notify.checked=true;
+  await card.submitBooking();
+  const edit=calls.find(c=>c.service==='modify_booking').data;
+  check(Object.keys(edit).length===4 && edit.reservation===row.id && edit.guests===2 && edit.notify,'minimal patch');
+  row.editable=false;card.picker.value=row.id;await card.openBooking();
+  check(card.bookingForm.hidden && card.cancelBox.hidden,'read only');
+  row.editable=true;await card.openBooking();
+  let dialog;
+  window.confirm=message=>{dialog=message;return false};
+  await card.cancelBooking();
+  check(dialog.includes('House b') && dialog.includes('Test Person') && !removed,'dismiss cancel');
+  window.confirm=()=>true;
+  check(!card.cancelNotify.checked,'cancel opt in');
+  card.cancelNotify.checked=true;await card.cancelBooking();
+  check(removed && calls.find(c=>c.service==='cancel_booking').data.notify && card.picker.options.length===1,'cancel and reload');
+  card.messageForm.elements.text.value='Mock'; await card.sendMessage();
+  check(calls.at(-1).service==='send_tv_message','TV message');
+  card.messageForm.elements.mode.value='banner';card.updateMessageMode();
+  card.messageForm.elements.text.value='Test banner';await card.sendMessage();
+  check(calls.at(-1).service==='post_emergency_banner' && calls.at(-1).data.expires_at.endsWith('Z'),'UTC banner');
+  card.controls[0].button.click();
+  check(calls.at(-1).target.entity_id==='media_player.tv','TV power');
+  await Promise.resolve();
+  const originalCall=hass.callService;
+  let finish;
+  hass.callService=()=>new Promise(resolve=>{finish=resolve});
+  const old=card.loadBookings();
+  card.propertyPicker.value='0';card.updateTargets();
+  finish({response:{reservations:[row]}});await old;
+  check(!card.picker.options.length && card.list.hidden,'stale response ignored');
+  hass.callService=originalCall;
+  props[0].tvs.push({name:'Other',entity:'media_player.missing'});
+  card.updateTargets();
+  card.messageForm.elements.mode.value='standard';card.updateMessageMode();
+  const boxes=card.messageTargets.querySelectorAll("input");
+  for(const input of boxes) input.checked=true;
+  card.messageForm.elements.text.value='Mock';
+  await card.sendMessage();
+  check(!boxes[0].checked && boxes[1].checked,'only failed TV selected for retry');
+  card.setConfig({actions:[{action:'betterstr.cancel_booking',label:'Cancel',data:{property_uuid:'a',reservation:'booking'}}]});
+  window.confirm=()=>false;
+  const before=calls.length;
+  card.controls[0].button.click();
+  check(calls.length===before,'preset cancel requires confirmation');
+  return checks;
+})().then(n=>report.textContent='PASS '+n).catch(e=>report.textContent='FAIL '+e.stack);
+</script>

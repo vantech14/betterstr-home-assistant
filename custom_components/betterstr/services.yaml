@@ -1,0 +1,507 @@
+{
+  "list_bookings": {
+    "name": "List bookings",
+    "fields": {
+      "property_entity": {
+        "name": "Property",
+        "description": "Choose the BetterSTR bookings calendar for this property.",
+        "required": true,
+        "selector": {
+          "entity": {
+            "filter": [
+              {
+                "integration": "betterstr",
+                "domain": "calendar"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "create_booking": {
+    "name": "Create booking",
+    "fields": {
+      "property_entity": {
+        "name": "Property",
+        "description": "Choose the BetterSTR bookings calendar for this property.",
+        "required": true,
+        "selector": {
+          "entity": {
+            "filter": [
+              {
+                "integration": "betterstr",
+                "domain": "calendar"
+              }
+            ]
+          }
+        }
+      },
+      "reference": {
+        "name": "Reference",
+        "description": "Leave blank to generate a reference. Reuse an existing reference only to update the same booking.",
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      },
+      "first_name": {
+        "name": "First name",
+        "required": true,
+        "selector": {
+          "text": {}
+        }
+      },
+      "last_name": {
+        "name": "Last name",
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      },
+      "email": {
+        "name": "Guest email",
+        "required": false,
+        "selector": {
+          "text": {
+            "type": "email"
+          }
+        }
+      },
+      "check_in": {
+        "name": "Check in",
+        "required": true,
+        "selector": {
+          "text": {}
+        }
+      },
+      "check_out": {
+        "name": "Check out",
+        "required": true,
+        "selector": {
+          "text": {}
+        }
+      },
+      "guests": {
+        "name": "Guests",
+        "required": false,
+        "selector": {
+          "number": {
+            "min": 1,
+            "mode": "box"
+          }
+        }
+      },
+      "notify": {
+        "name": "Notify guest",
+        "required": false,
+        "selector": {
+          "boolean": {}
+        },
+        "description": "Off by default. Run applicable BetterSTR rules, which may send email or SMS. Delivery is not confirmed."
+      },
+      "phone": {
+        "name": "Guest phone",
+        "required": false,
+        "selector": {
+          "text": {}
+        },
+        "description": "Include the international calling code."
+      },
+      "status": {
+        "name": "Status",
+        "required": false,
+        "selector": {
+          "select": {
+            "options": [
+              "accepted",
+              "pending",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "door_code": {
+        "name": "Door code",
+        "required": false,
+        "selector": {
+          "text": {
+            "type": "password"
+          }
+        },
+        "description": "Use quoted text to keep leading zeros."
+      },
+      "notes": {
+        "name": "Host notes",
+        "required": false,
+        "selector": {
+          "text": {
+            "multiline": true
+          }
+        }
+      },
+      "total_amount": {
+        "name": "Total amount",
+        "required": false,
+        "selector": {
+          "number": {
+            "min": 0,
+            "step": "any",
+            "mode": "box"
+          }
+        }
+      },
+      "currency": {
+        "name": "Currency",
+        "required": false,
+        "selector": {
+          "text": {}
+        },
+        "description": "Three-letter ISO 4217 code, such as EUR."
+      },
+      "booking_date": {
+        "name": "Booking date",
+        "required": false,
+        "selector": {
+          "text": {}
+        },
+        "description": "When booked, in property time. Defaults to now. Cannot be changed later."
+      },
+      "create_only": {
+        "name": "Check for existing reference",
+        "required": false,
+        "selector": {
+          "boolean": {}
+        },
+        "description": "Check for conflicts before creating. Leave off for intentional automation upserts."
+      }
+    }
+  },
+  "modify_booking": {
+    "name": "Modify booking",
+    "fields": {
+      "property_entity": {
+        "name": "Property",
+        "description": "Choose the BetterSTR bookings calendar for this property.",
+        "required": true,
+        "selector": {
+          "entity": {
+            "filter": [
+              {
+                "integration": "betterstr",
+                "domain": "calendar"
+              }
+            ]
+          }
+        }
+      },
+      "reservation": {
+        "name": "Reservation ID or reference",
+        "required": true,
+        "selector": {
+          "text": {}
+        }
+      },
+      "first_name": {
+        "name": "First name",
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      },
+      "last_name": {
+        "name": "Last name",
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      },
+      "email": {
+        "name": "Guest email",
+        "required": false,
+        "selector": {
+          "text": {
+            "type": "email"
+          }
+        }
+      },
+      "check_in": {
+        "name": "Check in",
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      },
+      "check_out": {
+        "name": "Check out",
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      },
+      "guests": {
+        "name": "Guests",
+        "required": false,
+        "selector": {
+          "number": {
+            "min": 1,
+            "mode": "box"
+          }
+        }
+      },
+      "notify": {
+        "name": "Notify guest",
+        "required": false,
+        "selector": {
+          "boolean": {}
+        },
+        "description": "Off by default. Run applicable BetterSTR rules, which may send email or SMS. Delivery is not confirmed."
+      },
+      "phone": {
+        "name": "Guest phone",
+        "required": false,
+        "selector": {
+          "text": {}
+        },
+        "description": "Include the international calling code."
+      },
+      "status": {
+        "name": "Status",
+        "required": false,
+        "selector": {
+          "select": {
+            "options": [
+              "accepted",
+              "pending",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "door_code": {
+        "name": "Door code",
+        "required": false,
+        "selector": {
+          "text": {
+            "type": "password"
+          }
+        },
+        "description": "Use quoted text to keep leading zeros."
+      },
+      "notes": {
+        "name": "Host notes",
+        "required": false,
+        "selector": {
+          "text": {
+            "multiline": true
+          }
+        }
+      },
+      "total_amount": {
+        "name": "Total amount",
+        "required": false,
+        "selector": {
+          "number": {
+            "min": 0,
+            "step": "any",
+            "mode": "box"
+          }
+        }
+      },
+      "currency": {
+        "name": "Currency",
+        "required": false,
+        "selector": {
+          "text": {}
+        },
+        "description": "Three-letter ISO 4217 code, such as EUR."
+      }
+    }
+  },
+  "cancel_booking": {
+    "name": "Cancel booking",
+    "fields": {
+      "property_entity": {
+        "name": "Property",
+        "description": "Choose the BetterSTR bookings calendar for this property.",
+        "required": true,
+        "selector": {
+          "entity": {
+            "filter": [
+              {
+                "integration": "betterstr",
+                "domain": "calendar"
+              }
+            ]
+          }
+        }
+      },
+      "reservation": {
+        "name": "Reservation ID or reference",
+        "required": true,
+        "selector": {
+          "text": {}
+        }
+      },
+      "notify": {
+        "name": "Notify guest",
+        "required": false,
+        "selector": {
+          "boolean": {}
+        },
+        "description": "Off by default. Run applicable BetterSTR rules, which may send email or SMS. Delivery is not confirmed."
+      }
+    }
+  },
+  "send_tv_message": {
+    "name": "Send tv message",
+    "fields": {
+      "tv_entity": {
+        "name": "TV",
+        "description": "Choose a BetterSTR TV. Its property is detected automatically.",
+        "required": true,
+        "selector": {
+          "entity": {
+            "filter": [
+              {
+                "integration": "betterstr",
+                "domain": "media_player"
+              }
+            ]
+          }
+        }
+      },
+      "text": {
+        "name": "Text",
+        "required": true,
+        "selector": {
+          "text": {}
+        }
+      },
+      "title": {
+        "name": "Title",
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      },
+      "popup": {
+        "name": "Popup",
+        "required": false,
+        "selector": {
+          "boolean": {}
+        }
+      },
+      "wake_tv": {
+        "name": "Wake tv",
+        "required": false,
+        "selector": {
+          "boolean": {}
+        }
+      }
+    }
+  },
+  "post_emergency_banner": {
+    "name": "Post emergency banner",
+    "fields": {
+      "property_entity": {
+        "name": "Property",
+        "description": "Choose the BetterSTR bookings calendar for this property.",
+        "required": true,
+        "selector": {
+          "entity": {
+            "filter": [
+              {
+                "integration": "betterstr",
+                "domain": "calendar"
+              }
+            ]
+          }
+        }
+      },
+      "message": {
+        "name": "Message",
+        "required": true,
+        "selector": {
+          "text": {}
+        }
+      },
+      "expires_at": {
+        "name": "Expiry (ISO 8601)",
+        "required": true,
+        "selector": {
+          "text": {}
+        }
+      }
+    }
+  },
+  "clear_emergency_banner": {
+    "name": "Clear emergency banner",
+    "fields": {
+      "property_entity": {
+        "name": "Property",
+        "description": "Choose the BetterSTR bookings calendar for this property.",
+        "required": true,
+        "selector": {
+          "entity": {
+            "filter": [
+              {
+                "integration": "betterstr",
+                "domain": "calendar"
+              }
+            ]
+          }
+        }
+      },
+      "banner_id": {
+        "name": "Banner id",
+        "required": true,
+        "selector": {
+          "text": {}
+        }
+      }
+    }
+  },
+  "manage_bookings": {
+    "name": "Browse bookings",
+    "description": "Supply start and end dates, or one reservation ID. Details may include confidential guest information.",
+    "fields": {
+      "property_entity": {
+        "name": "Property",
+        "description": "Choose the BetterSTR bookings calendar for this property.",
+        "required": true,
+        "selector": {
+          "entity": {
+            "filter": [
+              {
+                "integration": "betterstr",
+                "domain": "calendar"
+              }
+            ]
+          }
+        }
+      },
+      "start": {
+        "name": "Start",
+        "required": false,
+        "selector": {
+          "date": {}
+        }
+      },
+      "end": {
+        "name": "End",
+        "required": false,
+        "selector": {
+          "date": {}
+        }
+      },
+      "reservation": {
+        "name": "Reservation ID",
+        "required": false,
+        "selector": {
+          "text": {}
+        }
+      }
+    }
+  }
+}

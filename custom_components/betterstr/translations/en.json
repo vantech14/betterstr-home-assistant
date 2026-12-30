@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to BetterSTR",
+        "data": {
+          "client_id": "Client ID",
+          "client_secret": "Client secret"
+        }
+      },
+      "properties": {
+        "title": "Select rental properties",
+        "data": {
+          "properties": "Properties"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect to BetterSTR",
+        "data": {
+          "client_id": "Client ID",
+          "client_secret": "Client secret"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "BetterSTR rejected the credential.",
+      "cannot_connect": "Could not connect to BetterSTR.",
+      "no_properties": "This credential has no active properties.",
+      "no_selection": "Select at least one property.",
+      "missing_properties": "This credential cannot access all the selected properties."
+    },
+    "abort": {
+      "already_configured": "This BetterSTR credential is already configured.",
+      "invalid_auth": "BetterSTR rejected the credential. Reauthenticate the integration and try again.",
+      "cannot_connect": "Could not connect to BetterSTR.",
+      "no_properties": "This credential has no active properties.",
+      "reauth_successful": "BetterSTR was reconnected."
+    }
+  },
+  "config_subentries": {
+    "property": {
+      "entry_type": "Property",
+      "initiate_flow": { "user": "Add property" },
+      "step": {
+        "user": {
+          "title": "Add BetterSTR property",
+          "data": { "property_uuid": "Property" }
+        }
+      },
+      "error": { "missing_properties": "Select an available property." },
+      "abort": {
+        "already_configured": "This property is already configured.",
+        "invalid_auth": "BetterSTR rejected the credential.",
+        "cannot_connect": "Could not connect to BetterSTR.",
+        "no_unconfigured_properties": "All available BetterSTR properties are already configured."
+      }
+    }
+  }
+}
