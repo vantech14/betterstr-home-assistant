@@ -1,0 +1,14 @@
+type: custom:betterstr-controls
+actions:
+  - label: Welcome on the harbour living room TV
+    action: betterstr.send_tv_message
+    data:
+      tv_entity: media_player.harbour_living_room
+      text: Welcome to the apartment!
+      wake_tv: false
+  - label: Publish harbour apartment banner
+    action: betterstr.post_emergency_banner
+    expiry_picker: true
+    data:
+      property_entity: calendar.harbour_bookings
+      message: Please contact your host for an update.

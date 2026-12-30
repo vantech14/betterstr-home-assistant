@@ -1,0 +1,15 @@
+type: vertical-stack
+cards:
+  - type: markdown
+    content: |
+      **Next arrival**<br>
+      {% set arrival = as_datetime(states('sensor.harbour_next_arrival'), none) %}
+      {{ as_local(arrival).strftime('%a %d %b %Y, %H:%M') if arrival else '—' }}
+
+      **Next departure**<br>
+      {% set departure = as_datetime(states('sensor.harbour_next_departure'), none) %}
+      {{ as_local(departure).strftime('%a %d %b %Y, %H:%M') if departure else '—' }}
+  - type: custom:betterstr-controls
+    title: Harbour apartment
+    calendar: calendar.harbour_bookings
+    entity: media_player.harbour_living_room

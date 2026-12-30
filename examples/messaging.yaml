@@ -1,0 +1,18 @@
+type: custom:betterstr-controls
+title: Guest services
+messaging: true
+properties:
+  - name: Harbour apartment
+    uuid: "REPLACE_WITH_HARBOUR_UUID"
+    calendar: calendar.harbour_bookings
+    tvs:
+      - name: Living room
+        entity: media_player.harbour_living_room
+      - name: Bedroom
+        entity: media_player.harbour_bedroom
+  - name: Garden cottage
+    uuid: "REPLACE_WITH_GARDEN_UUID"
+    calendar: calendar.garden_bookings
+    tvs:
+      - name: Lounge
+        entity: media_player.garden_lounge
