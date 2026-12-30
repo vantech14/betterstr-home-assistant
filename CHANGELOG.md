@@ -1,13 +1,16 @@
 # BetterSTR 1.0.0
 
-Development candidate for Home Assistant Core 2026.12.0 and newer. Maintained by [@vantech14](https://github.com/vantech14) under Apache-2.0.
+Stable release for Home Assistant Core 2026.12.0 and newer. Maintained by [@vantech14](https://github.com/vantech14) under Apache-2.0.
+
+## Installation
+
+Add BetterSTR as a custom repository in Marketplace or HACS, or follow the [manual installation guide](README.md#manual-installation-from-github). The ZIP contains the integration, dashboard card and licence. GitHub Actions checks the integration with HACS, Hassfest and the offline regression suite.
 
 ## TV status
 
 - Keep reported power independent of TV check-ins and HA refresh times. Show each on the card and the existing media player, including the regular 300-second refresh interval.
 - Expose the latest reported power event, its cause and time, device model, app version and plan when available. Rotate optional detail reads within a per-account budget.
 - Add a targeted refresh button and one delayed check after a queued power command. Keep entity IDs, device links and the existing five-minute account schedule.
-- If upgrading from the earlier local 1.0.0 candidate, replace the integration files, restart HA and update the dashboard resource query string below.
 
 ## Automation editor
 

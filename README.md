@@ -1,23 +1,25 @@
 # BetterSTR for Home Assistant
 
-[![Download development ZIP](https://img.shields.io/badge/Download_development_ZIP-087F5B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vantech14/betterstr-home-assistant/archive/refs/heads/development.zip)
-[![Installation guide](https://img.shields.io/badge/Installation_guide-0078A8?style=for-the-badge&logo=homeassistant&logoColor=white)](#installation)
+<!-- ha-marketplace:exclude-start -->
+[![Open BetterSTR in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=vantech14&repository=betterstr-home-assistant&category=integration)
+[![Download latest ZIP](https://img.shields.io/badge/Download_latest_ZIP-087F5B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vantech14/betterstr-home-assistant/releases/latest/download/betterstr.zip)
 
-![Development build 1.0.0](https://img.shields.io/badge/development-1.0.0-8055B4)
+[Installation guide](#installation) · [Release notes](https://github.com/vantech14/betterstr-home-assistant/releases/latest) · [Upgrading and rollback](#upgrading-and-rollback)
+<!-- ha-marketplace:exclude-end -->
+
+[![Latest release](https://img.shields.io/github/v/release/vantech14/betterstr-home-assistant?label=Release)](https://github.com/vantech14/betterstr-home-assistant/releases/latest)
+[![Total ZIP downloads](https://img.shields.io/github/downloads/vantech14/betterstr-home-assistant/betterstr.zip.svg?displayAssetName=false&label=ZIP%20downloads&color=0078A8)](https://github.com/vantech14/betterstr-home-assistant/releases)
 ![Home Assistant Core 2026.12.0 or later](https://img.shields.io/badge/Home_Assistant_Core-2026.12.0%2B-0078A8)
 [![Apache License 2.0](https://img.shields.io/badge/licence-Apache--2.0-555)](LICENSE)
 
-[![HACS and Hassfest on development](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/validate.yaml/badge.svg?branch=development)](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/validate.yaml?query=branch%3Adevelopment)
-[![BetterSTR regression tests on development](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/tests.yaml/badge.svg?branch=development)](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/tests.yaml?query=branch%3Adevelopment)
+[![HACS and Hassfest on main](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/validate.yaml/badge.svg?branch=main)](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/validate.yaml?query=branch%3Amain)
+[![BetterSTR regression tests on main](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/tests.yaml/badge.svg?branch=main)](https://github.com/vantech14/betterstr-home-assistant/actions/workflows/tests.yaml?query=branch%3Amain)
 
 <img src="custom_components/betterstr/brand/icon.png" alt="BetterSTR integration icon" width="136">
 
 **See who’s arriving, manage manual reservations and check the TVs at each property from Home Assistant.**
 
 This community integration uses the **[official BetterSTR User API](https://api.betterstr.com/user-api/docs/)**. **The integration itself is unofficial.** [@vantech14](https://github.com/vantech14) develops and maintains it independently, with no affiliation, endorsement or support from BetterSTR.
-
-> [!NOTE]
-> **Development preview** · Use the [manual installation guide](#manual-installation-from-github) to test this build. The badges above track automated checks on `development`. This build has no published release or verified Marketplace or HACS installation.
 
 [Installation](#installation) · [Setup](#setup) · [Dashboard](#dashboard) · [Bookings](#bookings) · [TVs](#tv-status-and-communication) · [Actions](#actions) · [Automations](#automation-examples) · [Troubleshooting](#troubleshooting)
 
@@ -44,13 +46,19 @@ The integration polls BetterSTR over the internet. It works with existing proper
 - Internet access from Home Assistant to `api.betterstr.com`. TV features require a compatible linked device and an eligible TV plan.
 - For manual booking creation and editing, enable **Write access** and use a property on Guidebook Premium or BetterSTR Simple. Cancellation requires write access and remains available if the property plan lapses. [Check current API eligibility](https://api.betterstr.com/user-api/README.md#reservations).
 
+### Install with Marketplace or HACS
+
+1. Back up Home Assistant. For an existing installation, see [Upgrading and rollback](#upgrading-and-rollback).
+2. In Marketplace or HACS, open **Custom repositories** and add `https://github.com/vantech14/betterstr-home-assistant` as an **Integration**. Skip this step if you already see BetterSTR.
+3. Select **BetterSTR**, download the latest release and restart Home Assistant.
+4. Continue to [Setup](#setup). The [dashboard card](#dashboard) is optional.
+
 ### Manual installation from GitHub
 
-1. Back up Home Assistant. If you already use BetterSTR, also read [Upgrading and rollback](#upgrading-and-rollback).
-2. Select **development** on GitHub and choose **Code → Download ZIP**, or use the [development ZIP](https://github.com/vantech14/betterstr-home-assistant/archive/refs/heads/development.zip).
-3. Extract the archive. Open the outer repository folder, then `custom_components`. Copy the complete **betterstr** folder into the `custom_components` directory alongside your Home Assistant configuration. Create `custom_components` if necessary.
-4. Check the paths below. The repository folder itself must stay outside `custom_components`. Keep the bundled `frontend`, `brand` and `translations` folders.
-5. Restart Home Assistant. Reloading YAML alone will not load the Python integration.
+1. Back up Home Assistant and download [`betterstr.zip`](https://github.com/vantech14/betterstr-home-assistant/releases/latest/download/betterstr.zip) from the latest release. GitHub’s source archives have a different folder layout.
+2. Create `/config/custom_components/betterstr/` if necessary. Extract the contents of `betterstr.zip` directly into this folder.
+3. Check that `manifest.json` is directly inside `betterstr/` as shown below. Keep the bundled `frontend`, `brand` and `translations` folders.
+4. Restart Home Assistant and continue to [Setup](#setup).
 
 ```text
 /config/
@@ -368,9 +376,9 @@ from the BetterSTR property calendar cancels the booking directly.
 ## Upgrading and rollback
 
 1. Back up your HA configuration, current integration folder and card resource before replacing files. Save any inline JavaScript separately.
-2. Keep the existing account entry and property subentries. Replace the integration folder in place and restart Home Assistant. The V1 migration moves selected properties into subentries. Existing entries using configuration version 2 keep that version.
+2. Keep the existing account entry and property subentries. Update through Marketplace or HACS, or replace the integration folder manually and restart Home Assistant. The V1 migration moves selected properties into subentries. Entries already using configuration version 2 keep that version.
 3. Check that the calendar, timestamp sensors and linked TVs retain their device links and entity IDs. Verify dependent automations before enabling writes.
-4. Update the [dashboard resource](#dashboard) even if an earlier 1.0.0 preview is installed. Reload all dashboard clients.
+4. Update the [dashboard resource](#dashboard). Reload all dashboard clients.
 5. For a rollback, restore the previous integration folder and resource together, then restart and refresh the browser. For an earlier configuration format restore the corresponding HA backup. Rolling back Home Assistant cannot undo changes already made in BetterSTR.
 
 To uninstall, first review dependent automations and remove the card from your dashboards. Remove the integration through **Settings → Devices & services**, remove the unused resource and integration folder, then restart. Revoke a dedicated API credential in BetterSTR if nothing else needs it.
@@ -398,14 +406,14 @@ Interactive management calls require calendar read and control permissions for n
 
 ## Verification and feedback
 
-The [change log](CHANGELOG.md) covers this candidate. For local checks, use Python 3.14 with an IANA time-zone database (`tzdata` on Windows) and Node.js. From the repository root run
+The [change log](CHANGELOG.md) covers this release. For local checks, use a checkout of the [source repository](https://github.com/vantech14/betterstr-home-assistant) with Python 3.14, an IANA time-zone database (`tzdata` on Windows) and Node.js. From the repository root run
 
 ```sh
 python -B -m unittest discover -s tests
 node --check custom_components/betterstr/frontend/dashboard-card.js
 ```
 
-Open [tests/card.html](tests/card.html) from the extracted folder in a browser. Look for a PASS count. The tests use mock Home Assistant and HTTP interfaces. They cannot confirm guest delivery, plan eligibility or migration on your installation.
+Open [tests/card.html](tests/card.html) from the source checkout in a browser. Look for a PASS count. The tests use mock Home Assistant and HTTP interfaces. They cannot confirm guest delivery, plan eligibility or migration on your installation.
 
 For integration problems, [open an issue](https://github.com/vantech14/betterstr-home-assistant/issues) with your Home Assistant version, integration version, card URL, expected behaviour and steps to reproduce. Use synthetic examples. For account, subscription and delivery questions, see the [BetterSTR help centre](https://betterstr.com/help/knowledge/).
 
