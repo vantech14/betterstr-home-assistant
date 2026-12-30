@@ -37,7 +37,7 @@ jobs:
           ref: refs/tags/${{ steps.release.outputs.tag }}
           persist-credentials: false
 
-      - name: Check the manifest and package only the integration and licence
+      - name: Check the manifest and package the integration, licence and notice
         if: steps.release.outputs.tag
         env:
           TAG: ${{ steps.release.outputs.tag }}

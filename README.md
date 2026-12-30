@@ -26,7 +26,7 @@ This community integration uses the **[official BetterSTR User API](https://api.
 | Get started | [Features](#what-the-integration-provides) · [Installation](#installation) · [Setup](#setup) · [Dashboard](#dashboard) |
 | Use BetterSTR | [Bookings](#bookings) · [TV status](#tv-status-and-communication) · [Actions](#actions) · [Automation examples](#automation-examples) |
 | Maintain | [Upgrading and rollback](#upgrading-and-rollback) · [Troubleshooting](#troubleshooting) · [Privacy and permissions](#privacy-and-permissions) · [Changelog](CHANGELOG.md) |
-| Project | [Verification and feedback](#verification-and-feedback) · [Documentation and acknowledgements](#documentation-and-acknowledgements) · [Support](#support-development) · [Affiliation](#trademark-and-affiliation-notice) · [Important notice](#important-notice) |
+| Project | [Verification and feedback](#verification-and-feedback) · [Documentation and acknowledgements](#documentation-and-acknowledgements) · [Support](#support-development) · [Licence](#licence) · [Affiliation](#trademark-and-affiliation-notice) · [Important notice](#important-notice) |
 
 ## What the integration provides
 
@@ -221,6 +221,10 @@ For integration problems, [open an issue](https://github.com/vantech14/betterstr
 If you find the integration useful, you can support [@vantech14](https://github.com/vantech14) with an optional contribution. BetterSTR subscriptions and TV plan requirements are separate.
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/vantech14)
+
+## Licence
+
+Copyright © 2026 [@vantech14](https://github.com/vantech14). BetterSTR for Home Assistant is licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
 
 ## Trademark and affiliation notice
 

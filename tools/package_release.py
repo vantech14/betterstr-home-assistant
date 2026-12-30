@@ -22,7 +22,8 @@ def package(tag: str, output: Path) -> Path:
 
     files = subprocess.check_output(["git", "ls-files", "-z", "."], cwd=component)
     entries = {name: component / name for name in files.decode().split("\0") if name}
-    entries["LICENSE"] = ROOT / "LICENSE"
+    for name in ("LICENSE", "NOTICE"):
+        entries[name] = ROOT / name
     required = {"manifest.json", "__init__.py", "brand/icon.png", "translations/en.json", "frontend/dashboard-card.js", "services.yaml", "strings.json"}
     if missing := required.difference(entries):
         raise ValueError(f"Missing integration files: {missing}")
