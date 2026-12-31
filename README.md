@@ -37,6 +37,7 @@ Connect a BetterSTR account once and select the properties you manage. Home Assi
 | Bookings calendar | Browse stays, see pending bookings and create, edit or cancel eligible manual reservations. |
 | Next arrival and Next departure | Use timestamp sensors as time triggers for accepted stays. |
 | TV media players | Queue power commands, see standby separately from off, and check communication times. |
+| [Leave launcher](#leave-launcher) | Open Android Home or Settings on one TV for 10 minutes from the card, or choose the duration in an automation. |
 | BetterSTR Controls card | Switch between properties, edit bookings, message selected TVs and publish property-wide banners. |
 | Automation actions and events | Select entities by name, respond to newly observed bookings or import stays using a stable reference. |
 
@@ -108,9 +109,6 @@ Open **Developer tools → States** and find the property calendar. Check `bette
 4. Reload resources and hard-refresh your browser with **Ctrl+Shift+R** or **Cmd+Shift+R**. Reopen the companion app if needed.
 5. Edit a dashboard, choose **Add card → Manual**, paste one of the examples below and replace the sample entities with your own.
 
-> [!TIP]
-> Resources are shared by all dashboards. If you previously used an inline `data:text/javascript` copy, save it for rollback and replace only the resource that defines `betterstr-controls`. Loading two copies can leave the older card active. Preserve unrelated custom cards. In YAML resource mode, update the existing module URL in your Lovelace resources instead.
-
 ### One property
 
 ```yaml
@@ -124,13 +122,13 @@ Omit `entity` for bookings only or `calendar` for TV controls only. Check for **
 
 ### Dashboard examples
 
-<a href="docs/dashboard.md#arrival-departure-and-tv"><img src="docs/images/overview.png" width="460" alt="Arrival and departure timestamps above the Harbour apartment TV controls"></a>
+<a href="docs/dashboard.md#arrival-departure-and-tv"><img src="docs/images/overview.png" width="460" alt="Harbour apartment arrival and departure times, TV status, power buttons and Leave launcher"></a>
 
 The preview combines a Home Assistant Markdown card with the bundled BetterSTR Controls card. It uses fictional stays and a sample dark theme. A dash (—) appears when a sensor has no usable timestamp.
 
 | Example | Preview and instructions | Copy the YAML |
 | --- | --- | --- |
-| Next arrival, departure and TV power | [Property overview](docs/dashboard.md#arrival-departure-and-tv) | [overview.yaml](examples/overview.yaml) |
+| Next arrival, departure and TV controls | [Property overview](docs/dashboard.md#arrival-departure-and-tv) | [overview.yaml](examples/overview.yaml) |
 | Find and edit manual stays | [Booking editor](docs/dashboard.md#booking-editor) | [bookings.yaml](examples/bookings.yaml) |
 | Pick a property and message selected TVs | [Guest messages](docs/dashboard.md#multiple-properties-and-guest-messages) | [messaging.yaml](examples/messaging.yaml) |
 | Add one-touch actions for fixed targets | [Preset buttons](docs/dashboard.md#optional-preset-buttons) | [presets.yaml](examples/presets.yaml) |
@@ -158,9 +156,15 @@ Use **Bookings → New booking** to enter a stay in the property’s time zone. 
 
 [TV attributes and polling](docs/reference.md#tv-status-and-communication) · [Messaging and banners](docs/dashboard.md#multiple-properties-and-guest-messages)
 
+### Leave launcher
+
+For temporary access to Android settings, select the TV and confirm **Leave launcher for 10 min**. The TV opens Android Home or Settings at its next check-in. BetterSTR returns automatically when the timer expires.
+
+For a different duration, run `betterstr.leave_launcher` with a TV entity and a whole number of minutes from 1 to 10,080 (7 days). The default is 10 minutes. [See the 15-minute automation example](docs/automations.md#leave-launcher-for-maintenance).
+
 ## Actions
 
-In **Developer tools → Actions**, search for BetterSTR. Select a bookings calendar for the property or a media player for a TV message or Leave launcher. Start with a read-only query. See the [nine actions and their inputs](docs/reference.md#actions).
+In **Developer tools → Actions**, search for BetterSTR. Choose a property calendar for bookings and emergency banners. Choose a TV media player for messages and **Leave launcher**. Start with a read-only query. See the [nine actions and their inputs](docs/reference.md#actions).
 
 ## Automation examples
 
@@ -168,7 +172,7 @@ Start with [reading upcoming stays](docs/automations.md#read-upcoming-stays) or 
 
 ## Upgrading and rollback
 
-1. Back up your HA configuration, current integration folder and card resource before replacing files. Save any inline JavaScript separately.
+1. Back up your HA configuration, current integration folder and card resource before replacing files.
 2. Keep the existing account entry and property subentries. Update through Marketplace or HACS, or replace the integration folder manually and restart Home Assistant. Home Assistant migrates older configuration entries to property subentries automatically.
 3. Check that the calendar, timestamp sensors and linked TVs retain their device links and entity IDs. Verify dependent automations before enabling writes.
 4. Update the [dashboard resource](#dashboard). Reload all dashboard clients.
@@ -184,7 +188,7 @@ To uninstall, first review dependent automations and remove the card from your d
 | Invalid credentials or missing properties | Verify the credential is active and has access to every selected property. Avoid selecting one property under two accounts. |
 | A reservation write is refused | Check Write access, property subscription, conflicting dates and booking source. Only eligible manual bookings can be changed. |
 | The calendar looks empty | Check the date range, time zone and entity availability. The state and next-stay sensors only consider accepted bookings. |
-| Custom element missing or old buttons visible | Check for exactly one BetterSTR Controls module, correct URL and cache version. A separate inline copy can load first. |
+| Custom element missing or old buttons visible | Check for exactly one BetterSTR Controls module, correct URL and cache version. |
 | Property mismatch or disabled form | Compare the calendar’s `betterstr_property_uuid` with the card configuration. Check the property has a valid named time zone. |
 | TV is off but still checking in | Power and communication are independent. Compare `betterstr_power`, `betterstr_last_seen` and `betterstr_last_polled`. A separate Android box and TV screen can differ. |
 | TV command queued with no change | Wait for a device check-in. Check connectivity, standby checks and [TV power settings](https://betterstr.com/help/knowledge/article/tv-network-control). |

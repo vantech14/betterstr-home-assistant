@@ -62,6 +62,32 @@ mode: single
 
 For a standby condition, test the attribute with `{{ is_state_attr('media_player.harbour_living_room', 'betterstr_power', 'standby') }}`. A standard media player state of `off` alone also matches standby.
 
+## Leave launcher for maintenance
+
+Create a **Button** helper in **Settings → Devices & services → Helpers**. Replace the helper and TV entity IDs below with your own. Keep the button on a staff dashboard. Pressing it queues the command immediately, without the confirmation shown by the BetterSTR card.
+
+```yaml
+alias: Open Android settings for maintenance
+triggers:
+  - trigger: state
+    entity_id: input_button.harbour_tv_maintenance
+    not_from: "unavailable"
+    not_to:
+      - "unknown"
+      - "unavailable"
+conditions:
+  - condition: template
+    value_template: "{{ trigger.from_state is not none and trigger.to_state is not none }}"
+actions:
+  - action: betterstr.leave_launcher
+    data:
+      tv_entity: media_player.harbour_living_room
+      minutes: 15
+mode: single
+```
+
+At its next check-in the selected TV opens Android Home or Settings. BetterSTR returns automatically after 15 minutes. Omit `minutes` for the 10-minute default, or set a whole number from 1 to 10,080. Restarting the TV or the BetterSTR app ends maintenance early.
+
 ## Respond to new bookings
 
 The `betterstr_new_booking` event contains `property_uuid` and `reservation_id`. It fires when a later successful poll first observes an accepted reservation at an already known property. There is no startup replay. A previously pending stay can trigger it when it becomes accepted. Filter by property and confirm the current reservation before acting.

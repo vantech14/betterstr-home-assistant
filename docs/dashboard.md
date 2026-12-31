@@ -6,9 +6,13 @@ In the dashboard editor, choose **Add card → Manual**. Paste one example at a 
 
 ## Arrival, departure and TV
 
-<a href="images/overview.png"><img src="images/overview.png" width="460" alt="Next arrival on 12 July and departure on 15 July above Harbour apartment TV status and power controls"></a>
+<a href="images/overview.png"><img src="images/overview.png" width="460" alt="Next arrival on 12 July and departure on 15 July above Harbour apartment TV status, power controls and Leave launcher"></a>
 
 This vertical stack shows two timestamp sensors above the controls. The dates use Home Assistant’s local time. Each sensor finds its own next milestone among accepted stays, so the two times can belong to different bookings.
+
+The status indicator shows whether the TV is on, in standby or off. **TV ON** and **TV OFF** send commands. **Refresh status** checks the selected TV. Expand **Device details** for the last Home Assistant refresh, polling interval and available device information.
+
+To access the TV’s own home screen or Android settings, choose **Leave launcher for 10 min** and confirm the TV name. The command waits for the TV’s next check-in. BetterSTR returns automatically after 10 minutes. To choose another duration, use the [Leave launcher action](automations.md#leave-launcher-for-maintenance).
 
 A dash (—) means there is no usable timestamp. Check the sensor IDs and availability if you expect a stay. For a read-only summary, use just the Markdown card. For bookings without a TV, remove the `entity` line.
 
@@ -55,7 +59,7 @@ Use the calendar’s `betterstr_property_uuid` attribute for `uuid`. A mismatche
 
 <a href="images/messaging.png"><img src="images/messaging.png" width="400" alt="Living room selected for a draft welcome message, with Bedroom and Wake TV unchecked"></a>
 
-The power selector controls one TV. The checkboxes select the recipients of a standard message independently. In this example only the living room receives the welcome message. Verify the property and recipients before sending.
+Choose a property, then use **TV for power and launcher** to control one TV. For a standard message, tick the TVs under **TVs to receive the message** independently of that selection. In this example only the living room receives the welcome message. Verify the property and recipients before sending.
 
 [Open the YAML file](../examples/messaging.yaml)
 
@@ -82,7 +86,7 @@ properties:
 
 **Standard message** targets the checked TVs at the selected property. Choose whether to show a pop-up and wake the TV. A partial failure leaves only failed TVs selected for retry. A queued command does not confirm that a guest saw it.
 
-**Emergency banner** targets all linked TVs at the selected property. Choose a duration or an expiry in the browser’s local time. The card sends UTC. Keep the returned banner ID to clear the banner early with `betterstr.clear_emergency_banner`.
+**Emergency banner** targets all linked TVs at the selected property. Choose a duration or an expiry in the browser’s local time. Confirm the property name before publishing. The card sends the expiry in UTC. Keep the returned banner ID to clear the banner early with `betterstr.clear_emergency_banner`.
 
 ## Optional preset buttons
 

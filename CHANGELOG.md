@@ -42,7 +42,7 @@ Choose a property by its BetterSTR bookings calendar for the seven booking and b
 
 ## Upgrade notes
 
-Update the integration and the dashboard resource together. Replace any previous inline registration with one JavaScript module at `/betterstr/dashboard-card.js?v=1.1.1`. Reload the browser. See [installation and upgrade](README.md#upgrading-and-rollback).
+Update the integration and the dashboard resource together. Reload the browser. See [installation and upgrade](README.md#upgrading-and-rollback).
 
 ## Verification and limits
 
