@@ -27,7 +27,7 @@ module('aiohttp', BasicAuth=Mock(), ClientError=OSError, ClientTimeout=Mock())
 api = importlib.import_module('pilot.api')
 b = importlib.import_module('pilot.bookings')
 properties = importlib.import_module('pilot.properties')
-prop = {'timezone_iana':'Europe/Zagreb'}
+prop = {'timezone_iana':'Europe/Zagreb', '_zone':ZoneInfo('Europe/Zagreb')}
 row = dict(id='manual_u1_test', property={'uuid':'p'}, status='accepted',
            arrival_date='2027-07-12 15:00:00', departure_date='2027-07-15 10:00:00',
            guest_name='Example', door_code='0001', guide_url='private')
@@ -113,6 +113,16 @@ class BookingTests(unittest.IsolatedAsyncioTestCase):
         rows=(await b.browse(self.co,'p',dict(start='2027-07-01',end='2027-07-31')))['reservations']
         self.assertEqual(len(rows),1)
         self.assertFalse({'door_code','guide_url','property'} & rows[0].keys())
+
+    async def test_booking_details_exclude_access_code(self):
+        details = await b.browse(self.co, 'p', {'reservation':row['id']})
+        self.assertEqual(details['reservation']['guest_name'], 'Example')
+        self.assertNotIn('door_code', details['reservation'])
+        self.assertNotIn('0001', str(details))
+
+    def test_missing_resolved_zone(self):
+        with self.assertRaisesRegex(ValueError, 'valid time zone'):
+            b.prepare(create, {'timezone_iana':'Europe/Zagreb', '_zone':None})
 
     def test_validation(self):
         for changes in (dict(total_amount=-1),dict(total_amount=float('nan')),dict(guests=0),

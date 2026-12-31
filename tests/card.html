@@ -60,6 +60,9 @@
   const cmd=calls.at(-1);
   check(!card.launcher.hidden && cmd.service==='leave_launcher' && cmd.data.tv_entity==='media_player.tv'
     && cmd.data.minutes===10 && cmd.data.property_uuid==='a','launcher command');
+  hass.user={is_admin:false};card.hass=hass;
+  check(!card.bookingReady && card.bookingForm.querySelector('fieldset').disabled,'non-admin booking controls disabled');
+  hass.user.is_admin=true;card.hass=hass;
   const f=card.bookingForm.elements;
   check(!f.notify.checked && card.bookingReady,'off initially');
   f.first_name.value="Test"; f.notify.checked=true;
@@ -79,7 +82,7 @@
   check(!calls.at(-1).data.notify && first.property_uuid==='b' && first.check_in==='2027-07-12T15:00','property time');
   await card.loadBookings();
   card.picker.value=row.id;await card.openBooking();
-  check(f.total_amount.value==='0' && f.door_code.value==='0042' && !f.notify.checked,'populate edit');
+  check(f.total_amount.value==='0' && f.door_code.value==='' && !f.notify.checked,'populate edit');
   f.guests.value='2'; f.notify.checked=true;
   await card.submitBooking();
   const edit=calls.find(c=>c.service==='modify_booking').data;

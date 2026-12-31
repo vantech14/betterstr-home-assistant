@@ -13,6 +13,7 @@ from homeassistant.const import Platform
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers import config_validation as cv
 
 from .api import BetterSTR
@@ -22,6 +23,7 @@ from .properties import migrate_properties, property_subentries, register_proper
 from .targets import resolve_target
 
 DOMAIN = "betterstr"
+ADMIN_ACTIONS = {"manage_bookings", "create_booking", "modify_booking"}
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR, Platform.MEDIA_PLAYER, Platform.CALENDAR]
 
@@ -67,7 +69,7 @@ async def async_setup(hass, config):
         )
         client = coordinator.client
         action = call.service
-        if call.context.user_id and action.endswith(("booking", "bookings")):
+        if call.context.user_id and action in ("list_bookings", "cancel_booking"):
             user = await hass.auth.async_get_user(call.context.user_id)
             entity = er.async_get(hass).async_get_entity_id("calendar", DOMAIN, f"{property_uuid}_bookings")
             if not user or not (user.is_admin or (
@@ -159,14 +161,19 @@ async def async_setup(hass, config):
         "clear_emergency_banner": {**PROPERTY, vol.Required("banner_id"): cv.string},
     }
     for action, schema in schemas.items():
-        hass.services.async_register(
-            DOMAIN, action, handle, schema=vol.Schema(schema),
-            supports_response=(
-                SupportsResponse.ONLY
-                if action in ("post_emergency_banner", "list_bookings", "manage_bookings")
-                else SupportsResponse.OPTIONAL if action in ("create_booking", "modify_booking", "cancel_booking") else SupportsResponse.NONE
-            ),
-        )
+        response = SupportsResponse.NONE
+        if action in ("post_emergency_banner", "list_bookings", "manage_bookings"):
+            response = SupportsResponse.ONLY
+        elif action in ("create_booking", "modify_booking", "cancel_booking"):
+            response = SupportsResponse.OPTIONAL
+        if action in ADMIN_ACTIONS:
+            async_register_admin_service(
+                hass, DOMAIN, action, handle, schema=vol.Schema(schema), supports_response=response
+            )
+        else:
+            hass.services.async_register(
+                DOMAIN, action, handle, schema=vol.Schema(schema), supports_response=response
+            )
     return True
 
 

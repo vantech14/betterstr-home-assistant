@@ -9,7 +9,7 @@
 
 ### New booking
 
-Choose the property and expand **Bookings → New booking**. Enter the first name, check-in and checkout. Use the **property time zone** shown on the card, even when travelling. Use the extra sections for guest contact, booking reference and date, door code, notes, currency and amount.
+Sign in as a Home Assistant administrator. Choose the property and expand **Bookings → New booking**. Enter the first name, check-in and checkout. Use the **property time zone** shown on the card, even when travelling. Use the extra sections for guest contact, booking reference and date, door code, notes, currency and amount.
 
 | Action fields | How they work |
 | --- | --- |
@@ -18,7 +18,7 @@ Choose the property and expand **Bookings → New booking**. Enter the first nam
 | `first_name`, `last_name`, `email`, `phone` | First name is required on creation. Use an international phone number where possible. |
 | `check_in`, `check_out` | Required on creation. Actions accept property-local dates or times and convert offset-aware inputs. Date-only values use property defaults. Maximum 365 nights. Check-in must be within the past five or next three years. Avoid skipped and repeated daylight-saving times. |
 | `guests`, `status` | Positive whole number, default 1. Status defaults to `accepted`. Other values are `pending` and `cancelled`. Use the cancellation action for existing stays. |
-| `door_code`, `notes` | Treat both as sensitive. The guest can see the code. Quote codes such as `"0042"` in YAML to preserve leading zeros. Notes are for the host. |
+| `door_code`, `notes` | Door codes are write-only in Home Assistant. The guest can see the code in BetterSTR. Quote codes such as `"0042"` in YAML to preserve leading zeros. Notes are for the host. |
 | `total_amount`, `currency` | A non-negative total, including zero, and three-letter ISO currency code such as EUR. BetterSTR derives the nightly rate. |
 | `booking_date` | Optional on creation. Defaults to the booking time and is fixed afterwards. |
 | `notify` | Defaults to `false` for creation, modification and cancellation. |
@@ -28,7 +28,7 @@ Choose the property and expand **Bookings → New booking**. Enter the first nam
 
 **Manage bookings** starts with a 90-day window. Change the date range and choose **Refresh list** for other stays. Select a reservation for details. The editor uses the BetterSTR reservation ID for changes. PMS-synced and BetterSTR direct reservations are read-only.
 
-Change only the fields you need. The card sends changed values and preserves zero amounts. If the API returns only a combined name or formatted price, the card displays it without guessing the missing parts. Use the BetterSTR portal to clear a stored field. **Cancel booking** asks you to check the property, booking and notification choice. After success, the cancelled record remains in BetterSTR and disappears from active lists.
+The door code field always opens blank. Leave it blank to keep the existing code or enter a replacement. Change only the fields you need. The card sends changed values and preserves zero amounts. If the API returns only a combined name or formatted price, the card displays it without guessing the missing parts. Use the BetterSTR portal to clear a stored field. **Cancel booking** asks you to check the property, booking and notification choice. After success, the cancelled record remains in BetterSTR and disappears from active lists.
 
 **Notify guest** is a separate choice for each operation. It requests matching BetterSTR rules, which can include email or SMS. A saved booking or positive notification flag does not confirm delivery. For a one-off **Send Guide** email use the BetterSTR portal.
 
@@ -76,6 +76,8 @@ The regular TV list includes check-in and power data. Last power events require 
 Run these from **Developer tools → Actions** or in an automation. For booking and banner actions, open **Property** and select the property's BetterSTR bookings calendar by name. For **Send TV message** or **Leave launcher**, select the BetterSTR media player under **TV**. Home Assistant resolves its property automatically. In YAML use `property_entity: calendar.harbour_bookings` or `tv_entity: media_player.harbour_living_room` with your own entity IDs.
 
 Existing YAML and templates can still use `property_uuid` (plus `tv` for direct TV messages). When updating an old action in the visual editor, select its entity or retain the legacy fields in YAML mode. Conflicting IDs are rejected. The dashboard's separate multi-property configuration still uses `uuid`.
+
+Only Home Assistant administrators can call `manage_bookings`, `create_booking` and `modify_booking` interactively. Booking responses omit `door_code` for everyone.
 
 Booking action dates use the property’s local time in `YYYY-MM-DD HH:MM` format.
 

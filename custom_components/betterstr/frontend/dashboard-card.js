@@ -179,7 +179,7 @@ class BetterSTRControls extends HTMLElement {
                   <label>Booked on<input name="booking_date" type="datetime-local"></label>
                 </details>
                 <details><summary>Access and host notes</summary>
-                  <label>Door code shown to guest<input name="door_code" type="password" autocomplete="new-password"></label>
+                  <label>New door code (leave blank to keep existing)<input name="door_code" type="password" autocomplete="new-password"></label>
                   <label>Host notes<textarea name="notes" rows="3"></textarea></label>
                 </details>
                 <details><summary>Price</summary>
@@ -463,10 +463,12 @@ class BetterSTRControls extends HTMLElement {
     this.messageForm.querySelector("button").disabled = this.busy || !this._hass?.connected;
     const calendar = this.currentCalendar ? this._hass?.states[this.currentCalendar] : undefined;
     this.zone = calendar?.attributes.betterstr_timezone;
-    this.bookingReady = !!(this._hass?.connected && this.bookingPropertyUUID && this.zone
+    const restricted = this._hass?.user?.is_admin === false;
+    this.bookingReady = !restricted && !!(this._hass?.connected && this.bookingPropertyUUID && this.zone
       && calendar.state !== "unavailable" && this._hass.services?.betterstr?.manage_bookings);
-    this.booking.querySelector(".zone").textContent = this.bookingReady
-      ? "Property time · " + this.zone : "Check the property, calendar, time zone and BetterSTR 2.1 installation.";
+    this.booking.querySelector(".zone").textContent = restricted
+      ? "Only Home Assistant administrators can manage bookings here."
+      : this.bookingReady ? "Property time · " + this.zone : "Check the property, calendar and time zone.";
     this.bookingForm.querySelector("fieldset").disabled = this.busy || !this.bookingReady;
     for (const button of this.booking.querySelectorAll("button")) button.disabled = this.busy || !this.bookingReady;
     this.picker.disabled = this.busy || !this.bookingReady || this.picker.options.length < 2;
@@ -599,7 +601,7 @@ class BetterSTRControls extends HTMLElement {
         : "Read only. Manage this booking at its source."].filter(Boolean).join(" · ");
       this.outcome.textContent = "";
       if (!row.editable) return;
-      const values = { ...row, reference: row.platform_id, check_in: row.arrival_date,
+      const values = { ...row, door_code: "", reference: row.platform_id, check_in: row.arrival_date,
         check_out: row.departure_date, email: row.guest_email ?? row.email, phone: row.guest_phone ?? row.phone };
       for (const input of this.bookingForm.elements) {
         if (!input.name || input.name === "notify") continue;

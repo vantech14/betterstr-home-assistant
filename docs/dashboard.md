@@ -40,7 +40,7 @@ cards:
 
 <a href="images/bookings.png"><img src="images/bookings.png" width="400" alt="Manage bookings with July dates, guest fields, notification choices and cancellation controls"></a>
 
-Open **Bookings → Manage bookings**, choose a date range and select **Refresh list**. Select a manual stay to edit it. The example shows a fictional booking in the property’s time zone. Leave **Notify guest** unchecked unless you intend to run notification rules.
+Sign in as a Home Assistant administrator. Open **Bookings → Manage bookings**, choose a date range and select **Refresh list**. Select a manual stay to edit it. The example shows a fictional booking in the property’s time zone. Leave **Notify guest** unchecked unless you intend to run notification rules.
 
 > [!WARNING]
 > Saving or cancelling changes live reservations. Review the [booking rules and retry guidance](reference.md#bookings) before making changes.

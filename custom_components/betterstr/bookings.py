@@ -4,7 +4,6 @@ import math
 import re
 from urllib.parse import quote
 from uuid import uuid4
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from homeassistant.exceptions import HomeAssistantError
 
@@ -12,10 +11,11 @@ from .api import BetterSTRError, WriteUncertain
 
 
 def property_zone(prop):
-    try:
-        return ZoneInfo(prop["timezone_iana"])
-    except (ValueError, KeyError, TypeError, ZoneInfoNotFoundError):
-        raise HomeAssistantError("Set a valid time zone in BetterSTR first.") from None
+    """Use only the zone resolved by the coordinator, never the host default."""
+    zone = prop.get("_zone")
+    if zone is None:
+        raise HomeAssistantError("Set a valid time zone in BetterSTR first.")
+    return zone
 
 
 def local_time(value, zone):
@@ -85,7 +85,7 @@ def view(row, detail=False):
     keys = ["id", "status", "guest_name", "arrival_date", "departure_date", "platform_id"]
     if detail:
         keys.extend(("first_name", "last_name", "guest_email", "guest_phone", "email",
-                     "phone", "guests", "door_code", "notes", "total_amount", "total_price",
+                     "phone", "guests", "notes", "total_amount", "total_price",
                      "currency", "booking_date"))
     return {**{k: row[k] for k in keys if k in row}, "editable": editable(row)}
 

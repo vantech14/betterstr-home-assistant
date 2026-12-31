@@ -21,6 +21,7 @@
   },
   "create_booking": {
     "name": "Create booking",
+    "description": "Administrator access required. Door codes are write-only.",
     "fields": {
       "property_entity": {
         "name": "Property",
@@ -179,6 +180,7 @@
   },
   "modify_booking": {
     "name": "Modify booking",
+    "description": "Administrator access required. Omit the door code to keep the current value.",
     "fields": {
       "property_entity": {
         "name": "Property",
@@ -499,7 +501,7 @@
   },
   "manage_bookings": {
     "name": "Browse bookings",
-    "description": "Supply start and end dates, or one reservation ID. Details may include confidential guest information.",
+    "description": "Administrator access required. Supply start and end dates, or one reservation ID. Details may include confidential guest information.",
     "fields": {
       "property_entity": {
         "name": "Property",

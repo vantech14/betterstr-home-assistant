@@ -97,7 +97,7 @@ If Home Assistant requests reauthentication, enter replacement credentials with 
 
 ### Verify without making a booking
 
-Open **Developer tools → States** and find the property calendar. Check `betterstr_property_uuid` and `betterstr_timezone`. Open **Calendar** and compare a known stay with BetterSTR. An empty calendar or unknown next-arrival value can be normal when there are no qualifying stays. If you have a TV, compare its check-in time with the last HA poll. None of these steps sends a message or changes a reservation.
+In **Developer tools → States**, select the BetterSTR bookings calendar (for example, `calendar.harbour_bookings`). Look under **State attributes** for `betterstr_property_uuid` and `betterstr_timezone`. Both belong to the calendar and have no separate entity IDs. Open **Calendar** and compare a known stay with BetterSTR. An empty calendar or unknown next-arrival value can be normal when there are no qualifying stays. If you have a TV, compare its check-in time with the last HA poll. None of these steps sends a message or changes a reservation.
 
 ## Dashboard
 
@@ -105,7 +105,7 @@ Open **Developer tools → States** and find the property calendar. Check `bette
 
 1. Enable **Advanced mode** in your Home Assistant profile if the Resources menu is hidden.
 2. Open **Settings → Dashboards → ⋮ → Resources**. Choose **Add resource** for a new installation. For an upgrade, edit the existing BetterSTR Controls resource.
-3. Enter `/betterstr/dashboard-card.js?v=1.1.1` and select **JavaScript module**. The integration serves this file directly. No copy to `www` is needed.
+3. Enter `/betterstr/dashboard-card.js?v=1.1.2` and select **JavaScript module**. The integration serves this file directly. No copy to `www` is needed.
 4. Reload resources and hard-refresh your browser with **Ctrl+Shift+R** or **Cmd+Shift+R**. Reopen the companion app if needed.
 5. Edit a dashboard, choose **Add card → Manual**, paste one of the examples below and replace the sample entities with your own.
 
@@ -146,7 +146,7 @@ The preview combines a Home Assistant Markdown card with the bundled BetterSTR C
 > [!WARNING]
 > Saving or deleting a manual stay changes live BetterSTR data. A manual stay entered on a PMS-connected property stays in BetterSTR. It does not update the property management system (PMS) or block dates on external booking channels. Check availability in your source calendar first.
 
-Use **Bookings → New booking** to enter a stay in the property’s time zone. Choose **Manage bookings** for existing stays. PMS-synced and BetterSTR direct reservations are read-only. Guest notifications are off by default. If a save times out, check BetterSTR before retrying.
+Sign in as a Home Assistant administrator to use the booking editor. Use **Bookings → New booking** to enter a stay in the property’s time zone. Choose **Manage bookings** for existing stays. PMS-synced and BetterSTR direct reservations are read-only. Guest notifications are off by default. If a save times out, check BetterSTR before retrying.
 
 [Booking fields and limits](docs/reference.md#new-booking) · [Editing and cancellation](docs/reference.md#manage-bookings) · [References and retries](docs/reference.md#references-and-retries) · [Native calendar](docs/reference.md#native-calendar)
 
@@ -197,9 +197,11 @@ To uninstall, first review dependent automations and remove the card from your d
 
 ## Privacy and permissions
 
-Only grant access to trusted operators. Booking details can include guest names, contact information, private notes and door codes. The coordinator retains reservation IDs and dates for entity state. Calendar views can include guest names and the detailed management action can return confidential fields. Home Assistant service data, automation traces, backups and browser tools may retain these values.
+Home Assistant requires administrator access for `betterstr.manage_bookings`, `betterstr.create_booking` and `betterstr.modify_booking`. Door codes are write-only. No booking action returns the door code, even to administrators. When editing a stay, leave the code blank to keep the current value.
 
-Interactive management calls require calendar read and control permissions for non-admin users. Internal automations may run without an interactive user. Restrict access to dashboards, scripts and configuration. Avoid embedding credentials, access codes or guest information in static YAML. Remove sensitive values before sharing screenshots, logs or traces.
+Only grant access to trusted operators. Booking details can include guest names, contact information and private notes. The coordinator retains reservation IDs and dates for entity state. Calendar views can include guest names and the detailed management action can return confidential fields. Home Assistant service data, automation traces, backups and browser tools may retain submitted values, including door codes.
+
+Users need calendar read access to list cached stays and calendar control to cancel a booking. Native calendar edits cannot set door codes. Internal automations may run without an interactive user. Restrict access to dashboards, scripts and configuration. Avoid embedding credentials, access codes or guest information in static YAML. Remove sensitive values before sharing screenshots, logs or traces.
 
 ## Verification and feedback
 
@@ -209,6 +211,8 @@ The [change log](CHANGELOG.md) covers this release. For local checks, use a chec
 python -B -m unittest discover -s tests
 node --check custom_components/betterstr/frontend/dashboard-card.js
 ```
+
+To test administrator permissions and property time zones with Home Assistant Core installed, run `python -B -m tests.ha_core` in a separate process. These tests use a temporary Home Assistant instance with simulated BetterSTR responses.
 
 Open [tests/card.html](tests/card.html) from the source checkout in a browser. Look for a PASS count. The tests use mock Home Assistant and HTTP interfaces. They cannot confirm guest delivery, plan eligibility or migration on your installation.
 

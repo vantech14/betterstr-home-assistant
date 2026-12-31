@@ -10,6 +10,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import BetterSTRError
 
+SERVER_ZONE = ZoneInfo("Pacific/Auckland")
 POLL_SECONDS = 300
 # Leave headroom for property discovery, messages, banners and commands.
 EXTRA_READS_PER_MINUTE = 8
@@ -22,7 +23,7 @@ def timestamp(raw):
     try:
         dt = datetime.fromisoformat(raw)
         if dt.tzinfo is None:
-            zone = ZoneInfo("Pacific/Auckland")
+            zone = SERVER_ZONE
             if dt.replace(tzinfo=zone, fold=0).utcoffset() != dt.replace(tzinfo=zone, fold=1).utcoffset():
                 return None
             dt = dt.replace(tzinfo=zone)

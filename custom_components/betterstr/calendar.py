@@ -2,7 +2,6 @@
 from asyncio import Lock
 from datetime import datetime
 from time import monotonic
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from homeassistant.components.calendar import (
     CalendarEntity,
@@ -15,7 +14,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from .bookings import editable, local_time, save
+from .bookings import editable, local_time, property_zone, save
 from .coordinator import booking_time
 
 
@@ -88,13 +87,6 @@ class BetterSTRCalendar(CoordinatorEntity, CalendarEntity):
         return property_data
 
     @staticmethod
-    def _timezone(property_data):
-        try:
-            return ZoneInfo(property_data["timezone_iana"])
-        except (KeyError, TypeError, ValueError, ZoneInfoNotFoundError) as err:
-            raise HomeAssistantError("BetterSTR did not provide a valid property time zone.") from err
-
-    @staticmethod
     def _as_event(row, property_data):
         start = booking_time(row.get("arrival_date"), property_data)
         end = booking_time(row.get("departure_date"), property_data)
@@ -117,13 +109,13 @@ class BetterSTRCalendar(CoordinatorEntity, CalendarEntity):
     async def async_get_events(self, hass, start_date, end_date):
         """Fetch bookings overlapping the visible range, including past stays."""
         property_data = self._property_data()
-        zone = self._timezone(property_data)
+        zone = property_zone(property_data)
         start_date, end_date = dt_util.as_utc(start_date), dt_util.as_utc(end_date)
         key = (start_date.astimezone(zone).date(), end_date.astimezone(zone).date())
         async with self._range_lock:
             cache = self._range_cache
             revision = self.coordinator.booking_revisions[self.property_uuid]
-            if cache is not None and cache[0] == (key, revision) and monotonic() < cache[1]:
+            if cache is not None and cache[0] == (key, revision, zone) and monotonic() < cache[1]:
                 events = cache[2]
             else:
                 events = []
@@ -140,7 +132,7 @@ class BetterSTRCalendar(CoordinatorEntity, CalendarEntity):
                     if event is not None:
                         events.append(event)
                 events.sort(key=lambda event: (event.start, event.end))
-                self._range_cache = ((key, revision), monotonic() + 45, events)
+                self._range_cache = ((key, revision, zone), monotonic() + 45, events)
         return [event for event in events if event.start < end_date and event.end > start_date]
 
     def _booking_fields(self, event):
@@ -151,7 +143,7 @@ class BetterSTRCalendar(CoordinatorEntity, CalendarEntity):
             raise HomeAssistantError("Set explicit check-in and checkout times.")
         if start.utcoffset() is None or end.utcoffset() is None:
             raise HomeAssistantError("The calendar must supply time-zone-aware dates.")
-        zone = self._timezone(self._property_data())
+        zone = property_zone(self._property_data())
         check_in = local_time(start.isoformat(), zone)
         check_out = local_time(end.isoformat(), zone)
         if check_out <= check_in:

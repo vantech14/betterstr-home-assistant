@@ -6,6 +6,14 @@ Stable release for Home Assistant Core 2026.12.0 and newer. Maintained by [@vant
 
 Add BetterSTR as a custom repository in Marketplace or HACS, or follow the [manual installation guide](README.md#manual-installation-from-github). The ZIP contains the integration, dashboard card and licence. GitHub Actions checks the integration with HACS, Hassfest and the offline regression suite.
 
+## 1.1.2 — Booking access and time zones
+
+- Restrict booking detail, creation and modification actions to Home Assistant administrators. Review any scripts that run these actions under a non-admin account.
+- Exclude door codes from all booking responses. Leave the field blank when editing to keep the existing code.
+- Resolve property time zones asynchronously during coordinator updates. Calendars, sensors and booking actions reuse the resolved zones. TV timestamps use a single Auckland zone.
+
+Restart Home Assistant after upgrading. For the bundled card, use `/betterstr/dashboard-card.js?v=1.1.2` and reload the browser.
+
 ## 1.1.1 — Leave launcher and dashboard improvements
 
 - Leave the BetterSTR launcher for 10 minutes from the TV card, or choose a duration with `betterstr.leave_launcher`. The command takes effect at the next TV check-in.

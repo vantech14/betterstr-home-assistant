@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Action inputs and responses](reference.md#actions) · [Privacy and permissions](../README.md#privacy-and-permissions)
 
-Replace the sample entity IDs before use. Start with a read-only query. Actions with a required response need a `response_variable` in a script or automation. The card shows feedback for manual actions. Background calls do not generate success notifications.
+Calls to `manage_bookings`, `create_booking` and `modify_booking` require administrator access when made under a user account. Restrict who can trigger automations that run without a user context. Replace the sample entity IDs before use. Start with a read-only query. Actions with a required response need a `response_variable` in a script or automation. The card shows feedback for manual actions. Background calls do not generate success notifications.
 
 ## Read upcoming stays
 

@@ -3,7 +3,6 @@ from asyncio import Lock
 from datetime import datetime, timedelta
 from logging import getLogger
 from time import monotonic
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -20,9 +19,12 @@ def booking_time(value, property_data):
     try:
         parsed = datetime.fromisoformat(value)
         if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=ZoneInfo(property_data["timezone_iana"]))
+            zone = property_data.get("_zone")
+            if zone is None:
+                return None
+            parsed = parsed.replace(tzinfo=zone)
         return parsed
-    except (ValueError, TypeError, KeyError, ZoneInfoNotFoundError):
+    except (ValueError, TypeError):
         return None
 
 
@@ -48,11 +50,21 @@ class BetterSTRCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self):
         try:
             properties = {
-                p["uuid"]: p for p in (await self.client.request("/properties"))["properties"]
+                p["uuid"]: dict(p) for p in (await self.client.request("/properties"))["properties"]
                 if p["uuid"] in self.selected
             }
         except BetterSTRError as err:
             raise UpdateFailed(str(err)) from err
+
+        # Resolve each distinct zone once per update. HA caches loaded zones.
+        zones = {}
+        for prop in properties.values():
+            name = prop.get("timezone_iana")
+            prop["_zone"] = None
+            if isinstance(name, str) and name:
+                if name not in zones:
+                    zones[name] = await dt_util.async_get_time_zone(name)
+                prop["_zone"] = zones[name]
 
         reservations = None
         try:
