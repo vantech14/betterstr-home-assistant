@@ -39,6 +39,14 @@ coordinator = importlib.import_module("pilot.coordinator")
 
 
 class TVTests(IsolatedAsyncioTestCase):
+    async def test_leave_launcher(self):
+        client = api.BetterSTR(Mock(), "test", "test")
+        client.request = AsyncMock()
+        await client.leave_launcher("tv/1")
+        client.request.assert_awaited_once_with("/android-tv/tv%2F1/maintenance", "POST", body={"minutes": 10})
+        await client.leave_launcher("2", 30)
+        client.request.assert_awaited_with("/android-tv/2/maintenance", "POST", body={"minutes": 30})
+
     def setUp(self):
         self.row = dict(id=999001, name="Test", model="Box", installed_version="1.2",
                         tier="full", last_seen="2026-12-30 23:33:00",

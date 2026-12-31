@@ -6,6 +6,14 @@ Stable release for Home Assistant Core 2026.12.0 and newer. Maintained by [@vant
 
 Add BetterSTR as a custom repository in Marketplace or HACS, or follow the [manual installation guide](README.md#manual-installation-from-github). The ZIP contains the integration, dashboard card and licence. GitHub Actions checks the integration with HACS, Hassfest and the offline regression suite.
 
+## 1.1.1 — Leave launcher and dashboard improvements
+
+- Leave the BetterSTR launcher for 10 minutes from the TV card, or choose a duration with `betterstr.leave_launcher`. The command takes effect at the next TV check-in.
+- Keep the TV status visible and move polling information into Device details. Improve date field sizing on phones.
+- Select TVs individually for messages and confirm the property before publishing an emergency banner to all its TVs.
+
+After updating, restart Home Assistant and refresh the dashboard module URL to `/betterstr/dashboard-card.js?v=1.1.1`.
+
 ## 1.0.1 — TV check-in accuracy
 
 - Calculate `betterstr_last_seen` from the report age and its matching HA poll time. Keep the API timestamp as `betterstr_api_last_seen` for diagnostics and fallback.
@@ -34,7 +42,7 @@ Choose a property by its BetterSTR bookings calendar for the seven booking and b
 
 ## Upgrade notes
 
-Update the integration and the dashboard resource together. Replace any previous inline registration with one JavaScript module at `/betterstr/dashboard-card.js?v=1.0.1`. Reload the browser. See [installation and upgrade](README.md#upgrading-and-rollback).
+Update the integration and the dashboard resource together. Replace any previous inline registration with one JavaScript module at `/betterstr/dashboard-card.js?v=1.1.1`. Reload the browser. See [installation and upgrade](README.md#upgrading-and-rollback).
 
 ## Verification and limits
 

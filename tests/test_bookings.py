@@ -218,9 +218,9 @@ class TargetTests(unittest.TestCase):
     def test_all_visual_selectors(self):
         import json
         services = json.loads((root / "services.yaml").read_bytes())
-        self.assertEqual(len(services),8)
+        self.assertEqual(len(services),9)
         for name, service in services.items():
-            tv = name=="send_tv_message"
+            tv = name in ("send_tv_message", "leave_launcher")
             fields = service["fields"]
             picker = fields["tv_entity" if tv else "property_entity"]
             self.assertTrue(picker["required"])

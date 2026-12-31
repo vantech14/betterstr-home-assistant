@@ -29,6 +29,12 @@ class BetterSTR:
         self.auth = BasicAuth(client_id, secret)
         self.cooldowns = {}
 
+    async def leave_launcher(self, tv, minutes=10):
+        """Queue temporary access to the Android home screen at next check-in."""
+        await self.request(
+            f"/android-tv/{quote(tv, safe='')}/maintenance", "POST", body={"minutes": minutes}
+        )
+
     async def reservations(self, **filters):
         """Yield all reservations matching the API's date and property filters."""
         offset = 0

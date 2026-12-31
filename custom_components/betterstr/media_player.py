@@ -92,6 +92,7 @@ class BetterSTRTV(CoordinatorEntity, MediaPlayerEntity):
         )
         return {
             "betterstr_tv_id": self.tv_id,
+            "betterstr_property_uuid": tv.get("property_uuid"),
             "betterstr_poll_interval": POLL_SECONDS,
             "betterstr_last_seen": tv.get("check_in") or tv.get("last_seen"),
             "betterstr_api_last_seen": tv.get("last_seen"),

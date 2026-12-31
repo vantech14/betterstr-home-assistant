@@ -38,7 +38,7 @@
   card.hass=hass;
   check(card.tvLabel.textContent.includes('Off') && card.tvStats.textContent.includes('2 min ago')
     && card.tvStats.textContent.includes('3 days ago'),'off with recent communication');
-  check(card.tvStats.textContent.includes('5 min') && card.tvStats.textContent.includes('Just now'),'HA poll age');
+  check(card.tvInfo.textContent.includes('5 min') && card.tvInfo.textContent.includes('Just now') && !card.tvStats.textContent.includes('HA refresh'),'HA poll age');
   tv.attributes.betterstr_last_seen = new Date(Date.now() - 828000).toISOString();
   tv.attributes.betterstr_api_last_seen = new Date(Date.now() - 4074000).toISOString();
   card.hass=hass;
@@ -50,6 +50,16 @@
   tv.state='off';card.hass=hass;
   await card.tvRefresh.onclick();
   check(calls.at(-1).service==='update_entity' && calls.at(-1).target.entity_id==='media_player.tv','manual TV refresh');
+  check(card.launcher.hidden,'no launcher for older installations');
+  hass.services.betterstr.leave_launcher={};card.hass=hass;
+  window.confirm=()=>false;
+  card.launcher.click();
+  check(calls.at(-1).service==='update_entity','cancel launcher');
+  window.confirm=()=>true;
+  await card.launcher.onclick();
+  const cmd=calls.at(-1);
+  check(!card.launcher.hidden && cmd.service==='leave_launcher' && cmd.data.tv_entity==='media_player.tv'
+    && cmd.data.minutes===10 && cmd.data.property_uuid==='a','launcher command');
   const f=card.bookingForm.elements;
   check(!f.notify.checked && card.bookingReady,'off initially');
   f.first_name.value="Test"; f.notify.checked=true;

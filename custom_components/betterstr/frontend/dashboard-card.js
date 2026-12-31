@@ -40,8 +40,13 @@ class BetterSTRControls extends HTMLElement {
         }
         .booking summary { cursor: pointer; font-weight: 600; }
         .booking form { display: grid; gap: 12px; margin-top: 12px; }
-        .booking label { display: grid; gap: 4px; min-width: 0; }
-        .booking input { box-sizing: border-box; width: 100%; }
+        .booking label { display: grid; gap: 4px; min-width: 0; grid-template-columns: minmax(0,1fr); }
+        .booking input { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
+        .booking input:is([type=date],[type=datetime-local]) { appearance:none; -webkit-appearance:none; }
+        .booking input::-webkit-date-and-time-value { min-width:0; text-align:center; }
+        .state details { margin-top:12px; }
+        .state summary { cursor:pointer; }
+        .launcher { margin-top:8px; width:100%; }
         .booking p { margin: 0; color: var(--secondary-text-color); }
         .booking button { justify-self: start; }
         .booking [hidden] { display: none !important; }
@@ -97,11 +102,12 @@ class BetterSTRControls extends HTMLElement {
           <h2></h2>
           <div class="picker" hidden>
             <label>Property <select class="property"></select></label>
-            <label class="power-target" hidden>TV for power controls <select class="power-tv"></select></label>
+            <label class="power-target" hidden>TV for power and launcher <select class="power-tv"></select></label>
           </div>
           <section class="state" hidden>
             <div class="tv-header"><strong></strong><button type="button">Refresh status</button></div>
             <dl></dl>
+            <details><summary>Device details</summary><dl></dl></details>
           </section>
           <div class="expiry" hidden>
             <label>Banner expiry
@@ -118,6 +124,7 @@ class BetterSTRControls extends HTMLElement {
             </label>
           </div>
           <div class="buttons"></div>
+          <button type="button" class="launcher" hidden>Leave launcher for 10 min</button>
           <form class="message" hidden>
             <label>Message type
               <select name="mode">
@@ -201,6 +208,17 @@ class BetterSTRControls extends HTMLElement {
     this.state = this.shadowRoot.querySelector(".state");
     this.tvLabel = this.state.querySelector("strong");
     this.tvStats = this.state.querySelector("dl");
+    this.tvInfo = this.state.querySelector("details dl");
+    this.launcher = this.shadowRoot.querySelector(".launcher");
+    this.launcher.onclick = () => {
+      const entity = this.currentTV;
+      const name = this._hass.states[entity]?.attributes.friendly_name || entity;
+      if (this.launcher.disabled || !window.confirm("Leave the BetterSTR launcher on " + name + " for 10 minutes?")) return;
+      const data = {tv_entity: entity, minutes: 10};
+      if (this.currentProperty?.uuid) data.property_uuid = this.currentProperty.uuid;
+      return this.run({domain: "betterstr", service: "leave_launcher", data,
+        feedback: "Queued for the next TV check-in. BetterSTR will return automatically."});
+    };
     this.tvRefresh = this.state.querySelector("button");
     this.tvRefresh.onclick = () => this.run({
       domain: "homeassistant", service: "update_entity", data: {},
@@ -384,6 +402,10 @@ class BetterSTRControls extends HTMLElement {
     const available = !!(this._hass?.connected && a.betterstr_tv_id && tv.state !== "unavailable");
     this.state.hidden = !entity;
     this.tvRefresh.disabled = this.busy || !available;
+    this.launcher.hidden = !entity || !this._hass?.services?.betterstr?.leave_launcher;
+    this.launcher.disabled = this.busy || !available || this.launcher.hidden;
+    this.tvInfo.parentElement.hidden = !available;
+    this.tvInfo.replaceChildren();
     this.tvStats.hidden = !available;
     const power = a.betterstr_power;
     const label = {on: "On", standby: "Standby", off: "Off"}[power] || "Unknown";
@@ -391,13 +413,14 @@ class BetterSTRControls extends HTMLElement {
     this.tvLabel.dataset.power = available ? power : "";
     this.tvStats.replaceChildren();
     if (!available) return;
+    let list = this.tvStats;
     const row = (title, value, stamp) => {
       const dt = document.createElement("dt");
       const dd = document.createElement("dd");
       dt.textContent = title;
       dd.textContent = value;
       if (stamp && Number.isFinite(Date.parse(stamp))) dd.title = new Date(stamp).toLocaleString();
-      this.tvStats.append(dt, dd);
+      list.append(dt, dd);
     };
     const relative = (timestamp, roundMinutes = false) => {
       const seconds = Math.floor((Date.now() - Date.parse(timestamp)) / 1000);
@@ -413,13 +436,15 @@ class BetterSTRControls extends HTMLElement {
       return count + " " + unit + (unit === "day" && count > 1 ? "s" : "") + " ago";
     };
     row("Last TV check-in", relative(a.betterstr_last_seen, true), a.betterstr_last_seen);
-    row("Last HA refresh", relative(a.betterstr_last_polled), a.betterstr_last_polled);
-    const interval = a.betterstr_poll_interval;
-    row("Refresh interval", interval ? (interval % 60 ? interval + " sec" : interval / 60 + " min") : "Unknown");
     if (a.betterstr_last_power_event_at || a.betterstr_last_power_event) {
       row("Last power event", [a.betterstr_last_power_event, relative(a.betterstr_last_power_event_at)].filter(Boolean).join(" · "), a.betterstr_last_power_event_at);
       if (a.betterstr_last_power_event_cause) row("Cause", a.betterstr_last_power_event_cause);
     }
+    list = this.tvInfo;
+    row("Last HA refresh", relative(a.betterstr_last_polled), a.betterstr_last_polled);
+    const interval = a.betterstr_poll_interval;
+    row("Refresh interval", interval ? (interval % 60 ? interval + " sec" : interval / 60 + " min") : "Unknown");
+    if (a.betterstr_model) row("Model", a.betterstr_model);
     if (a.betterstr_app_version) row("BetterSTR app", a.betterstr_app_version);
   }
 
@@ -689,6 +714,7 @@ class BetterSTRControls extends HTMLElement {
       return;
     }
     if (banner) {
+      if (!window.confirm("Publish an emergency banner on all TVs at " + property.name + "?")) return;
       const sent = await this.run({
         domain: "betterstr", service: "post_emergency_banner", expiryPicker: true,
         data: { property_uuid: property.uuid, message: text },

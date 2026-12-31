@@ -353,6 +353,41 @@
       }
     }
   },
+  "leave_launcher": {
+    "name": "Leave launcher",
+    "description": "Show the Android home screen or settings at the next TV check-in. BetterSTR returns automatically.",
+    "fields": {
+      "tv_entity": {
+        "name": "TV",
+        "description": "Choose a BetterSTR TV. Its property is detected automatically.",
+        "required": true,
+        "selector": {
+          "entity": {
+            "filter": [
+              {
+                "integration": "betterstr",
+                "domain": "media_player"
+              }
+            ]
+          }
+        }
+      },
+      "minutes": {
+        "name": "Duration",
+        "description": "Minutes outside the launcher.",
+        "default": 10,
+        "selector": {
+          "number": {
+            "min": 1,
+            "max": 10080,
+            "step": 1,
+            "mode": "box",
+            "unit_of_measurement": "min"
+          }
+        }
+      }
+    }
+  },
   "send_tv_message": {
     "name": "Send tv message",
     "fields": {

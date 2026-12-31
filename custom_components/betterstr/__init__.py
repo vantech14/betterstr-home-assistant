@@ -26,7 +26,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR, Platform.MEDIA_PLAYER, Platform.CALENDAR]
 
 
-def whole_guests(value):
+def positive_integer(value):
     if isinstance(value, float) and value.is_integer():
         value = int(value)
     if isinstance(value, bool) or not re.fullmatch(r"[0-9]+", str(value)) or int(value) < 1:
@@ -43,7 +43,7 @@ BOOKING_OPTIONS = {
     vol.Optional("total_amount"): vol.Any(int, float, vol.All(str, vol.Coerce(float))),
     vol.Optional("last_name"): cv.string,
     vol.Optional("email"): vol.All(cv.string, str.strip, vol.Email()),
-    vol.Optional("guests"): whole_guests,
+    vol.Optional("guests"): positive_integer,
     vol.Optional("notify", default=False): cv.boolean,
 }
 # Picker fields are required by the visual editor. YAML may use legacy IDs.
@@ -63,7 +63,7 @@ async def async_setup(hass, config):
     async def handle(call):
         fields = dict(call.data)
         coordinator, property_uuid = resolve_target(
-            hass, fields, message=call.service == "send_tv_message",
+            hass, fields, message=call.service in ("send_tv_message", "leave_launcher"),
         )
         client = coordinator.client
         action = call.service
@@ -85,6 +85,15 @@ async def async_setup(hass, config):
         if action in ("create_booking", "modify_booking", "cancel_booking"):
             response = await save(coordinator, property_uuid, action, fields)
             return response if call.return_response else None
+        if action == "leave_launcher":
+            if call.context.user_id:
+                user = await hass.auth.async_get_user(call.context.user_id)
+                if not user or not (user.is_admin or user.permissions.check_entity(
+                    call.data["tv_entity"], POLICY_CONTROL
+                )):
+                    raise HomeAssistantError("Control access to this TV is required.")
+            await client.leave_launcher(fields["tv"], fields["minutes"])
+            return
         if action == "send_tv_message":
             tv = fields.pop("tv")
             if coordinator.data["devices"].get(tv, {}).get("property_uuid") != property_uuid:
@@ -129,6 +138,13 @@ async def async_setup(hass, config):
             vol.Optional("check_out"): cv.string,
         },
         "cancel_booking": {**PROPERTY, vol.Required("reservation"): cv.string, vol.Optional("notify", default=False): cv.boolean},
+        "leave_launcher": {
+            vol.Required("tv_entity"): cv.entity_id,
+            vol.Optional("property_uuid"): cv.string,
+            vol.Optional("minutes", default=10): vol.All(
+                positive_integer, vol.Range(min=1, max=10080),
+            ),
+        },
         "send_tv_message": {
             vol.Optional("tv_entity"): cv.entity_id,
             vol.Optional("property_uuid"): cv.string, vol.Optional("tv"): cv.string,

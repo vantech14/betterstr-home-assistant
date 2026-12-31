@@ -73,7 +73,7 @@ The regular TV list includes check-in and power data. Last power events require 
 
 ## Actions
 
-Run these from **Developer tools → Actions** or in an automation. For booking and banner actions, open **Property** and select the property's BetterSTR bookings calendar by name. For **Send TV message**, select the BetterSTR media player under **TV**. Home Assistant resolves its property automatically. In YAML use `property_entity: calendar.harbour_bookings` or `tv_entity: media_player.harbour_living_room` with your own entity IDs.
+Run these from **Developer tools → Actions** or in an automation. For booking and banner actions, open **Property** and select the property's BetterSTR bookings calendar by name. For **Send TV message** or **Leave launcher**, select the BetterSTR media player under **TV**. Home Assistant resolves its property automatically. In YAML use `property_entity: calendar.harbour_bookings` or `tv_entity: media_player.harbour_living_room` with your own entity IDs.
 
 Existing YAML and templates can still use `property_uuid` (plus `tv` for direct TV messages). When updating an old action in the visual editor, select its entity or retain the legacy fields in YAML mode. Conflicting IDs are rejected. The dashboard's separate multi-property configuration still uses `uuid`.
 
@@ -86,6 +86,7 @@ Booking action dates use the property’s local time in `YYYY-MM-DD HH:MM` forma
 | `betterstr.create_booking` | Property calendar, first name, check-in and checkout. Optional reference, booking_date, create_only and other [booking fields](#new-booking). Returns reference, reservation_id, created, notified and refresh_pending when requested. |
 | `betterstr.modify_booking` | Property calendar, reservation ID or reference, and fields to change. |
 | `betterstr.cancel_booking` | Property calendar and reservation ID or reference. Optional notify. |
+| `betterstr.leave_launcher` | Select a TV and an optional duration in whole minutes (1–10,080, default 10). At its next check-in the TV opens Android Home or Settings. BetterSTR resumes automatically when the time expires. |
 | `betterstr.send_tv_message` | TV entity, text, and optional title, pop-up, and wake settings. |
 | `betterstr.post_emergency_banner` | Property calendar, message, and ISO 8601 expiry with an offset. Requires a response and returns `banner_id`. |
 | `betterstr.clear_emergency_banner` | Property calendar and banner ID. |
